@@ -1,5 +1,5 @@
 # Soundboard-Bridge: drueckt PC-Tasten, sendet MIDI, steuert Voicemeeter
-# pip install websockets pynput mido python-rtmidi voicemeeter-api
+# pip install websockets pynput rtmidi2 voicemeeter-api
 # Start: python soundboard_bridge.py [banana|potato|basic]
 import asyncio, json, sys
 import websockets
@@ -29,26 +29,42 @@ async def press(code, ch, hold):
     await asyncio.sleep(hold / 1000)
     kb.release(k)
 
-port = None
+midi = None
+def send_note(n, on):
+    if not midi: return
+    if on: midi.send_noteon(0, n, 100)
+    else: midi.send_noteoff(0, n)
+
 try:
-    import mido
-    names = mido.get_output_names()
-    for n in names:
-        if 'loop' in n.lower() or 'soundboard' in n.lower():
-            port = mido.open_output(n); break
-    if port is None:
-        try: port = mido.open_output('Soundboard', virtual=True)
-        except Exception: port = mido.open_output(names[0]) if names else None
-    print('MIDI-Ausgang:', port.name if port else 'keiner')
+    import rtmidi2
+    names = rtmidi2.get_out_ports()
+    idx = next((i for i, n in enumerate(names) if 'loop' in n.lower() or 'soundboard' in n.lower()), None)
+    midi = rtmidi2.MidiOut()
+    if idx is not None:
+        midi.open_port(idx); print('MIDI-Ausgang:', names[idx])
+    else:
+        try:
+            midi.open_virtual_port('Soundboard'); print('MIDI-Ausgang: virtueller Port "Soundboard"')
+        except Exception:
+            if names: midi.open_port(0); print('MIDI-Ausgang:', names[0])
+            else: midi = None; print('Kein MIDI-Port gefunden (unter Windows loopMIDI installieren)')
 except Exception as e:
+    midi = None
     print('MIDI nicht verfuegbar:', e)
 
 vm = None
 try:
     import voicemeeterlib
-    kind = sys.argv[1] if len(sys.argv) > 1 else 'banana'
-    vm = voicemeeterlib.api(kind); vm.login()
-    print('Voicemeeter verbunden:', kind)
+    arg = sys.argv[1].lower() if len(sys.argv) > 1 else ''
+    kinds = [arg] if arg in ('basic', 'banana', 'potato') else ['banana', 'potato', 'basic']
+    err = None
+    for kind in kinds:
+        try:
+            vm = voicemeeterlib.api(kind); vm.login()
+            print('Voicemeeter verbunden:', kind); break
+        except Exception as e:
+            vm = None; err = e
+    if vm is None: print('Voicemeeter nicht verfuegbar:', err)
 except Exception as e:
     print('Voicemeeter nicht verfuegbar:', e)
 
@@ -59,8 +75,7 @@ async def handler(ws):
         async for raw in ws:
             m = json.loads(raw); t = m.get('t')
             if t == 'key': asyncio.create_task(press(m['code'], m.get('k', ''), m.get('hold', 60)))
-            elif t == 'note' and port:
-                port.send(mido.Message('note_on' if m['on'] else 'note_off', note=m['n'], velocity=100 if m['on'] else 0))
+            elif t == 'note': send_note(m['n'], m['on'])
             elif t == 'gain' and vm: vm.strip[m['strip']].gain = m['db']
     finally:
         clients.discard(ws)

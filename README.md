@@ -29,7 +29,7 @@ bridge/soundboard_bridge.py   Skript für den PC (Tasten, MIDI, Voicemeeter)
 ## Bridge (am PC)
 
 ```
-pip install websockets pynput mido python-rtmidi voicemeeter-api
+pip install websockets pynput rtmidi2 voicemeeter-api
 python soundboard_bridge.py
 ```
 
