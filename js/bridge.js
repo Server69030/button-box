@@ -1,11 +1,29 @@
 /* Verbindung zur PC-Bridge (Tasten, MIDI, Voicemeeter) */
+const MS={};   // zuletzt bekannte Mixer-Werte, z. B. 's0.gain' -> -6.5
 const brs=m=>{if(br&&br.readyState===1)br.send(JSON.stringify(m))};
+const brSt=(t,ok)=>{$('#wss').textContent=t;$('#brd').textContent=ok?'●':'○';$('#brd').style.color=ok?'#3c3':''};
+let brTimer=null,brWant=false;
+const brPerm=async()=>{try{return(await navigator.permissions.query({name:'loopback-network'})).state}catch{return'unknown'}};
 function brConnect(){
-  try{br=new WebSocket($('#wsu').value)}catch{return}
-  br.onopen=()=>{$('#brd').textContent='●';$('#brd').style.color='#3c3';$('#wss').textContent='✔ verbunden'};
-  br.onclose=()=>{$('#brd').textContent='○';$('#brd').style.color='';$('#wss').textContent='✖ nicht verbunden'};
-  br.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='gain')setFader(m.strip+1,(m.db+60)/72,'br')};
+  brWant=true;clearTimeout(brTimer);
+  if(br&&br.readyState<2)return;
+  brSt('Verbinde …');let ok=false,ws;
+  try{ws=new WebSocket($('#wsu').value)}catch{brSt('✖ Ungültige Adresse');return}
+  br=ws;
+  ws.onopen=()=>{ok=true;brSt('✔ verbunden',true)};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.t==='set'){MS[m.p]=m.v;if(host)bc({t:'m',p:m.p,v:m.v})}
+    if(m.t==='lv'&&host)bc(m)};
+  ws.onclose=async()=>{
+    if(br!==ws)return;
+    const st=await brPerm();
+    brSt(st==='denied'
+      ?'✖ Der Browser blockiert den Zugriff auf deinen PC. Schloss-Symbol neben der Adresse → Website-Einstellungen → „Lokales Netzwerk“ bzw. „Loopback“ auf Zulassen stellen.'
+      :ok?'✖ Verbindung getrennt – neuer Versuch …'
+      :'✖ Bridge nicht erreichbar. Läuft soundboard_bridge.py? Falls der Browser nach Zugriff auf das lokale Netzwerk fragt: Zulassen.');
+    if(brWant&&(ok||st==='granted'||st==='unknown'))brTimer=setTimeout(brConnect,3000)};
 }
+const brAuto=async()=>{if(['granted','unknown'].includes(await brPerm()))brConnect()};
 
 $('#wsu').value=S.ws||'ws://localhost:8765';
 $('#brBtn').onclick=()=>$('#bridge').showModal();$('#bcl').onclick=()=>$('#bridge').close();

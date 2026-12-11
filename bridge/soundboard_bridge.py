@@ -1,7 +1,7 @@
 # Soundboard-Bridge: drueckt PC-Tasten, sendet MIDI, steuert Voicemeeter
 # pip install websockets pynput rtmidi2 voicemeeter-api
 # Start: python soundboard_bridge.py [banana|potato|basic]
-import asyncio, json, sys
+import asyncio, json, re, sys
 import websockets
 from pynput.keyboard import Controller, Key
 
@@ -68,29 +68,75 @@ try:
 except Exception as e:
     print('Voicemeeter nicht verfuegbar:', e)
 
+# ---- Voicemeeter: Parameter setzen, lesen, Pegel ----
+STRIP_P = {'gain', 'mute', 'solo', 'pan_x', 'eqgain1', 'eqgain2', 'eqgain3', 'A1', 'A2', 'A3', 'B1', 'B2'}
+BUS_P = {'gain', 'mute'}
+BOOL_P = {'mute', 'solo', 'A1', 'A2', 'A3', 'B1', 'B2'}
+PRM = re.compile(r'^([sb])(\d)\.(\w+)$')
+last = {}
+
+def norm(prop, v):
+    return int(bool(v)) if prop in BOOL_P else round(float(v), 2)
+
+def apply(p, v):
+    m = PRM.match(p or '')
+    if not m or not vm: return False
+    k, i, prop = m.group(1), int(m.group(2)), m.group(3)
+    if prop not in (STRIP_P if k == 's' else BUS_P): return False
+    try:
+        obj = (vm.strip if k == 's' else vm.bus)[i]
+        setattr(obj, prop, bool(v) if prop in BOOL_P else float(v))
+        last[p] = norm(prop, v)
+        return True
+    except Exception as e:
+        print('Parameter nicht gesetzt:', p, e); return False
+
+def read_all():
+    out = {}
+    for k, objs, props in (('s', vm.strip, STRIP_P), ('b', vm.bus, BUS_P)):
+        for i in range(min(len(objs), 8)):
+            for prop in props:
+                try: out['%s%d.%s' % (k, i, prop)] = norm(prop, getattr(objs[i], prop))
+                except Exception: pass
+    return out
+
+def levels():
+    s, b = [], []
+    for i in range(min(len(vm.strip), 8)):
+        try: s.append(max(vm.strip[i].levels.prefader))
+        except Exception: s.append(-100)
+    for i in range(min(len(vm.bus), 8)):
+        try: b.append(max(vm.bus[i].levels.all))
+        except Exception: b.append(-100)
+    return {'t': 'lv', 's': s, 'b': b}
+
 clients = set()
 async def handler(ws):
     clients.add(ws)
     try:
+        for p, v in list(last.items()):
+            await ws.send(json.dumps({'t': 'set', 'p': p, 'v': v}))
         async for raw in ws:
             m = json.loads(raw); t = m.get('t')
             if t == 'key': asyncio.create_task(press(m['code'], m.get('k', ''), m.get('hold', 60)))
             elif t == 'note': send_note(m['n'], m['on'])
-            elif t == 'gain' and vm: vm.strip[m['strip']].gain = m['db']
+            elif t == 'set' and apply(m.get('p'), m.get('v')):
+                websockets.broadcast(clients - {ws}, json.dumps({'t': 'set', 'p': m['p'], 'v': m['v']}))
     finally:
         clients.discard(ws)
 
 async def poll():
-    last = {}
+    n = 0
     while True:
-        await asyncio.sleep(0.25)
+        await asyncio.sleep(0.1)
+        n += 1
         if not vm or not clients: continue
-        for i in range(5):
-            try: g = round(vm.strip[i].gain, 1)
-            except Exception: continue
-            if last.get(i) != g:
-                last[i] = g
-                websockets.broadcast(clients, json.dumps({'t': 'gain', 'strip': i, 'db': g}))
+        websockets.broadcast(clients, json.dumps(levels()))
+        if n % 3 == 0:
+            for p, v in read_all().items():
+                if last.get(p) != v:
+                    last[p] = v
+                    websockets.broadcast(clients, json.dumps({'t': 'set', 'p': p, 'v': v}))
 
 async def main():
     asyncio.create_task(poll())
