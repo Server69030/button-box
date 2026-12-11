@@ -3,7 +3,7 @@ const LB={KeyY:'Z',KeyZ:'Y',Minus:'ß',Equal:'´',BracketLeft:'Ü',BracketRight:
 const lbl=c=>c?(LB[c]||c.replace(/^(Key|Digit)/,'').replace('Numpad','N')):'–';
 const badge=p=>{const k=p.a.filter(a=>a.y==='k').map(a=>lbl(a.k)).join(p.m==='seq'?'›':'+'),s=p.a.filter(a=>a.y==='s').length;return(s?'🔊'+(s>1?s:''):'')+(k?' ⌨ '+k:'')+(p.a.length>1?(p.m==='seq'?' ⇢':' ⇉'):'')};
 function render(){
-  const v=view();document.documentElement.dataset.theme=v.theme;document.documentElement.style.setProperty('--glow',v.glow);
+  const v=view();document.documentElement.dataset.theme=v.theme;document.documentElement.style.setProperty('--glow',v.glow);document.documentElement.style.setProperty('--ps',(S.size||100)+'px');
   $('#theme').value=v.theme;$('#glow').value=v.glow;
   D=Math.min(D,v.decks.length-1);C=Math.min(C,cur().cats.length-1);
   $('#deck').innerHTML=v.decks.map((d,i)=>`<option value="${i}" ${i==D?'selected':''}>${esc(d.name)}</option>`).join('');
@@ -31,3 +31,6 @@ $('#stop').onclick=stopAll;
 $('#editBtn').onclick=e=>{edit=!edit;e.target.classList.toggle('a',edit);render()};
 $('#theme').onchange=e=>{if(R)return;S.theme=e.target.value;save();render()};
 $('#glow').oninput=e=>{if(R)return;S.glow=e.target.value;save();render()};
+
+$('#size').value=S.size||100;
+$('#size').oninput=e=>{S.size=+e.target.value;document.documentElement.style.setProperty('--ps',S.size+'px');localStorage.sbx=JSON.stringify(S)};

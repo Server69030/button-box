@@ -11,14 +11,12 @@
 
 <header>
 <span class="logo">◉ SOUNDBOARD</span>
-<select id="deck"></select><button class="pc ed" id="addDeck">+ Deck</button>
-<button id="stop">■ Stopp</button>
-<button class="tg pc" id="editBtn">✎ Bearbeiten</button>
-<button id="roomBtn">⌁ Raum</button>
-<button id="mixBtn">🎚 Mixer</button>
-<button class="pc" id="brBtn">⚙ Bridge <span id="brd">○</span></button>
-<select id="theme" title="Design"><option value="neon">Neon</option><option value="cyber">Cyber</option><option value="light">Hell</option><option value="retro">Retro</option></select>
-<input type="color" id="glow" title="Leuchtfarbe" style="padding:2px;width:44px;height:38px">
+<div class="grp"><select id="deck"></select><button class="pc ed" id="addDeck">+ Deck</button></div>
+<div class="grp"><button id="stop">■ Stopp</button><button class="tg pc" id="editBtn">✎ Bearbeiten</button></div>
+<div class="sp"></div>
+<label class="grp sz" title="Button-Größe">klein<input type="range" id="size" min="64" max="170" value="100">groß</label>
+<div class="grp"><select id="theme" title="Design"><option value="neon">Neon</option><option value="cyber">Cyber</option><option value="light">Hell</option><option value="retro">Retro</option></select><input type="color" id="glow" title="Leuchtfarbe"></div>
+<div class="grp"><button id="roomBtn">⌁ Raum</button><button id="mixBtn">🎚 Mixer</button><button class="pc" id="brBtn">⚙ Bridge <span id="brd">○</span></button></div>
 </header>
 <div class="tabs" id="tabs"></div>
 <main><div id="grid"></div>
