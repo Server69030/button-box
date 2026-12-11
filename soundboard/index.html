@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="neon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soundboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="mobile"><div class="logo" style="font-size:2em">SOUNDBOARD</div><div>Raumcode eingeben, um dem Board beizutreten</div><input id="mcode" maxlength="5" placeholder="ABCDE"><button id="mgo" class="tab a" style="font-size:1.2em">Beitreten</button><div id="mst"></div></div>
+
+<header>
+<span class="logo">◉ SOUNDBOARD</span>
+<div class="grp"><select id="deck"></select><button class="pc ed" id="addDeck">+ Deck</button></div>
+<div class="grp"><button id="stop">■ Stopp</button><button class="tg pc" id="editBtn">✎ Bearbeiten</button></div>
+<div class="sp"></div>
+<label class="grp sz" title="Button-Größe">klein<input type="range" id="size" min="64" max="170" value="100">groß</label>
+<div class="grp"><select id="theme" title="Design"><option value="neon">Neon</option><option value="cyber">Cyber</option><option value="light">Hell</option><option value="retro">Retro</option></select><input type="color" id="glow" title="Leuchtfarbe"></div>
+<div class="grp"><button id="roomBtn">⌁ Raum</button><button id="mixBtn">🎚 Mixer</button><button class="pc" id="brBtn">⚙ Bridge <span id="brd">○</span></button></div>
+</header>
+<div class="tabs" id="tabs"></div>
+<main><div id="grid"></div>
+<aside id="mix"><b>Mixer</b><div id="faders"></div></aside></main>
+
+<dialog id="ed"><h3 style="margin:0">Button bearbeiten</h3>
+<label>Name</label><input id="en">
+<label>Aktionen (Sounds und PC-Tasten)</label>
+<div id="acts"></div>
+<div style="display:flex;gap:6px"><button id="aS">+ Sound</button><button id="aK">+ PC-Taste</button></div>
+<label>Ausführung bei mehreren Aktionen</label>
+<select id="em"><option value="par">Alle gleichzeitig</option><option value="seq">Nacheinander</option></select>
+<label>MIDI-Note 0–127 (leer = automatisch)</label><input type="number" id="emn" min="0" max="127">
+<label>Leuchtfarbe</label><input type="color" id="ec"> <button id="ecc">global verwenden</button>
+<div style="display:flex;gap:8px;margin-top:16px"><button id="eok" class="tab a">Speichern</button><button id="edel">Löschen</button><button id="ecl">Abbrechen</button></div></dialog>
+
+<dialog id="kbd"><h3 style="margin:0 0 10px">PC-Taste wählen (klicken oder auf der Tastatur drücken)</h3><div class="kb" id="kb"></div><button id="kcl" style="margin-top:12px">Schließen</button></dialog>
+
+<dialog id="room"><h3 style="margin:0">Raum</h3><div id="rinfo" style="margin:10px 0"></div>
+<button id="rhost" class="pc tab a">Raum erstellen (dieser PC führt alles aus)</button>
+<label>Raum beitreten</label><input id="rcode" maxlength="5" placeholder="Code" style="text-transform:uppercase"><button id="rjoin" style="margin-top:8px">Beitreten</button>
+<div><button id="rcl" style="margin-top:12px">Schließen</button></div></dialog>
+
+<dialog id="bridge"><h3 style="margin:0">PC-Bridge (Tasten · MIDI · Voicemeeter)</h3>
+<p style="font-size:.9em;opacity:.85">Ein Browser darf keine Tasten drücken oder MIDI-Geräte anlegen. Dafür gibt es ein kleines Skript, das auf deinem PC läuft:</p>
+<ol style="font-size:.9em;line-height:1.6;padding-left:20px">
+<li>Python installieren, dann: <code>pip install websockets pynput rtmidi2 voicemeeter-api</code></li>
+<li>Für MIDI unter Windows <b>loopMIDI</b> installieren und einen Port anlegen (z. B. „Soundboard“).</li>
+<li>Skript herunterladen und starten: <code>python soundboard_bridge.py</code></li>
+<li>Hier verbinden. Danach drücken deine Buttons echte PC-Tasten und senden MIDI-Noten.</li></ol>
+<button id="dl" class="tab a">⬇ soundboard_bridge.py herunterladen</button>
+<label>Adresse</label><input id="wsu"><button id="wsb" style="margin-top:8px">Verbinden</button> <span id="wss"></span>
+<div><button id="bcl" style="margin-top:12px">Schließen</button></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/state.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/keyboard.js"></script>
+<script src="js/mixer.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
