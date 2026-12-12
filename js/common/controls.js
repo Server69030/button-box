@@ -35,8 +35,8 @@ function mkFader({min,max,def,on,cls=''}){
 }
 
 const METERS=[];
-function mkMeter(pk){
-  const el=document.createElement('div');el.className='vu';
+function mkMeter(pk,h){
+  const el=document.createElement('div');el.className='vu'+(h?' h':'');
   el.innerHTML=Array.from({length:12},(_,i)=>`<s class="${i<7?'g':i<10?'y':'r'}"></s>`).join('');
   const segs=[...el.children],m={el,tgt:-100,disp:-100,t:0,set(db){m.tgt=db;m.t=Date.now()}};
   m.draw=()=>{if(Date.now()-m.t>400)m.tgt=-100;m.disp=m.tgt>m.disp?m.tgt:m.disp-3;
@@ -50,4 +50,17 @@ function mkBtn(label,cls,on){
   const set=(b,emit)=>{s=b;el.classList.toggle('on',b);if(emit)on?.(b)};
   el.onclick=()=>set(!s,true);
   return{el,set:b=>set(!!+b,false),get:()=>s};
+}
+
+/* XY-Feld (Voicemeeter-Intellipan): x = -0.5..0.5 (links/rechts), y = 0..1 */
+function mkXY({on}){
+  const el=document.createElement('div');el.className='xy';el.innerHTML='<i></i>';
+  const dot=el.firstChild;let x=0,y=.5,act=false;
+  const draw=()=>{dot.style.left=(x+.5)*100+'%';dot.style.top=(1-y)*100+'%'};
+  const mv=e=>{const r=el.getBoundingClientRect();x=clamp((e.clientX-r.left)/r.width-.5,-.5,.5);y=clamp(1-(e.clientY-r.top)/r.height,0,1);draw();on?.(x,y)};
+  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);act=true;mv(e);e.preventDefault()};
+  el.onpointermove=e=>{if(act)mv(e)};el.onpointerup=el.onpointercancel=()=>act=false;
+  el.ondblclick=()=>{x=0;y=.5;draw();on?.(x,y)};
+  draw();
+  return{el,setX:v=>{if(!act){x=clamp(+v,-.5,.5);draw()}},setY:v=>{if(!act){y=clamp(+v,0,1);draw()}}};
 }

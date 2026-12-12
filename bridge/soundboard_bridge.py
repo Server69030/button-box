@@ -52,6 +52,7 @@ except Exception as e:
     midi = None
     print('MIDI nicht verfuegbar:', e)
 
+VMKIND = None
 vm = None
 try:
     import voicemeeterlib
@@ -61,7 +62,7 @@ try:
     for kind in kinds:
         try:
             vm = voicemeeterlib.api(kind); vm.login()
-            print('Voicemeeter verbunden:', kind); break
+            VMKIND = kind; print('Voicemeeter verbunden:', kind); break
         except Exception as e:
             vm = None; err = e
     if vm is None: print('Voicemeeter nicht verfuegbar:', err)
@@ -69,14 +70,23 @@ except Exception as e:
     print('Voicemeeter nicht verfuegbar:', e)
 
 # ---- Voicemeeter: Parameter setzen, lesen, Pegel ----
-STRIP_P = {'gain', 'mute', 'solo', 'pan_x', 'eqgain1', 'eqgain2', 'eqgain3', 'A1', 'A2', 'A3', 'B1', 'B2'}
-BUS_P = {'gain', 'mute'}
-BOOL_P = {'mute', 'solo', 'A1', 'A2', 'A3', 'B1', 'B2'}
+BOOLS = {'mute', 'solo', 'mono', 'A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'B2', 'B3'}
+STRIP_P = BOOLS | {'gain', 'pan_x', 'pan_y', 'comp', 'gate', 'denoiser', 'eqgain1', 'eqgain2', 'eqgain3'}
+BUS_P = {'gain', 'mute', 'mono'}
 PRM = re.compile(r'^([sb])(\d)\.(\w+)$')
 last = {}
+fails = {}
+
+def getv(obj, prop):
+    v = getattr(obj, prop)
+    return v.knob if hasattr(v, 'knob') else v      # Potato: comp/gate sind Objekte mit .knob
+
+def setv(obj, prop, v):
+    try: setattr(obj, prop, v)
+    except Exception: getattr(obj, prop).knob = v
 
 def norm(prop, v):
-    return int(bool(v)) if prop in BOOL_P else round(float(v), 2)
+    return int(bool(v)) if prop in BOOLS else round(float(v), 2)
 
 def apply(p, v):
     m = PRM.match(p or '')
@@ -84,8 +94,7 @@ def apply(p, v):
     k, i, prop = m.group(1), int(m.group(2)), m.group(3)
     if prop not in (STRIP_P if k == 's' else BUS_P): return False
     try:
-        obj = (vm.strip if k == 's' else vm.bus)[i]
-        setattr(obj, prop, bool(v) if prop in BOOL_P else float(v))
+        setv((vm.strip if k == 's' else vm.bus)[i], prop, bool(v) if prop in BOOLS else float(v))
         last[p] = norm(prop, v)
         return True
     except Exception as e:
@@ -96,8 +105,9 @@ def read_all():
     for k, objs, props in (('s', vm.strip, STRIP_P), ('b', vm.bus, BUS_P)):
         for i in range(min(len(objs), 8)):
             for prop in props:
-                try: out['%s%d.%s' % (k, i, prop)] = norm(prop, getattr(objs[i], prop))
-                except Exception: pass
+                if fails.get((k, prop), 0) > 3: continue      # von dieser Version nicht unterstützt
+                try: out['%s%d.%s' % (k, i, prop)] = norm(prop, getv(objs[i], prop))
+                except Exception: fails[(k, prop)] = fails.get((k, prop), 0) + 1
     return out
 
 def levels():
@@ -114,6 +124,7 @@ clients = set()
 async def handler(ws):
     clients.add(ws)
     try:
+        if VMKIND: await ws.send(json.dumps({'t': 'kind', 'v': VMKIND}))
         for p, v in list(last.items()):
             await ws.send(json.dumps({'t': 'set', 'p': p, 'v': v}))
         async for raw in ws:

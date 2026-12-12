@@ -30,3 +30,4 @@ button:hover,.top a:hover{border-color:var(--glow)}
   box-shadow:0 3px 6px #000a,inset 0 -2px 3px #0005}
 .kn .cap i{position:absolute;left:50%;top:2px;width:2px;height:38%;margin-left:-1px;background:#fff;border-radius:2px;box-shadow:0 0 3px #fff8}
 
+select{font:inherit;font-size:13px;color:#dfe2e8;background:#1b1e25;border:1px solid #2c313c;border-radius:9px}

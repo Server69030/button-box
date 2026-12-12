@@ -8,7 +8,7 @@ Mixer, Controller und Sampler.
 
 ```
 index.html                     Soundboard (Hauptseite, spielt die Sounds ab)
-mixer.html                     Mischpult: Fader, Drehregler, Pegel (Soundboard + Voicemeeter)
+mixer.html                     Mischpult in 4 Versionen: Voicemeeter, Banana, Potato, Custom
 controller.html                Pad-Controller: 4x5 Pads, 4 Lautstärke-Regler, Kategorien, Strobe/Blinder/Blackout
 sampler.html                   Sampler: 16 Pads, 10 Bänke, Effekte, Aufnahme (läuft eigenständig)
 css/style.css                  Design Soundboard
@@ -45,6 +45,13 @@ python soundboard_bridge.py
 Das Skript über den Button "Bridge" auf der Webseite herunterladen, damit die richtige Adresse
 eingetragen wird. Für MIDI unter Windows loopMIDI installieren. Chrome/Edge fragen beim ersten
 Verbinden nach dem Zugriff auf das lokale Netzwerk: Zulassen.
+
+## Mixer-Versionen
+
+Oben in der Mixer-Seite wählbar: Voicemeeter (3 Eingänge, A1/B1), Banana (5 Eingänge, A1-A3, B1-B2),
+Potato (8 Eingänge, A1-A5, B1-B3) und Custom (Potato-Umfang im Hardware-Pult-Design).
+Läuft die Bridge, wird die installierte Voicemeeter-Version automatisch gewählt.
+Nicht jede Version unterstützt jeden Regler; die Bridge überspringt, was Voicemeeter nicht kennt.
 
 ## Controller und Mixer
 

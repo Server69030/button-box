@@ -1,5 +1,5 @@
 /* Pad-Controller: 4×5 Pads, 4 Drehregler (Lautstärke), Kategorien links, Licht-/Effekttasten rechts */
-const UI={},lv=()=>{};
+const UI={},VAL={},lv=()=>{};
 const PAL=['#f6a15d','#f4f4f4','#4fd4ea','#7ee08a','#e56fe9'];                       // Farbe je Pad-Reihe
 const SC=['#fff','#4fd4ea','#7ee08a','#e56fe9','#f6b28a','#f6b28a','#f6b28a','#f6b28a']; // Schriftfarbe linke Tasten
 const KEYS=['Digit1','Digit2','Digit3','Digit4','KeyQ','KeyW','KeyE','KeyR','KeyA','KeyS','KeyD','KeyF','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma'];

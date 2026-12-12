@@ -7,10 +7,10 @@ const bcl=new BroadcastChannel('sbx');
 const link={bridge:null,room:null,last:{},pend:{}};
 const chip=(sel,t,c)=>{const e=$(sel);e.textContent=t;e.className='chip '+(c||'')};
 const hint=t=>$('#hint').textContent=t||'';
-const apply=(p,v)=>UI[p]?.(+v);
+const apply=(p,v)=>{VAL[p]=+v;UI[p]?.(+v)};
 
 /* Senden: Raum hat Vorrang (der PC-Host leitet weiter), sonst Bridge bzw. Tab des Soundboards */
-link.send=(p,v)=>{
+link.send=(p,v)=>{VAL[p]=+v;
   const go=()=>{link.last[p]=Date.now();
     if(link.room&&link.room.open)link.room.send({t:'m',p,v});
     else if(p.startsWith('sb.'))bcl.postMessage({t:'set',p,v});
@@ -32,7 +32,7 @@ function bconn(){
   try{ws=new WebSocket(WSU)}catch{hint('Ungültige Bridge-Adresse');return}
   link.bridge=ws;
   ws.onopen=()=>{ok=true;chip('#stB','Bridge ●','ok');hint('')};
-  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='set')apply(m.p,m.v);if(m.t==='lv')lv(m)};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='set')apply(m.p,m.v);if(m.t==='lv')lv(m);if(m.t==='kind')window.onKind?.(m.v)};
   ws.onclose=async()=>{
     if(link.bridge!==ws)return;chip('#stB','Bridge ○');
     const st=await perm();
