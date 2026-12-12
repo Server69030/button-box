@@ -3,6 +3,8 @@
 # Start: python soundboard_bridge.py [banana|potato|basic]
 import asyncio, json, math, re, sys
 import websockets
+BRIDGE_VERSION = '2026-12-12-c'
+print('Soundboard-Bridge', BRIDGE_VERSION)
 from pynput.keyboard import Controller, Key
 
 ORIGINS = ['__ORIGIN__']  # wird beim Download von der Webseite automatisch eingesetzt
@@ -71,14 +73,35 @@ VMKIND = None
 vm = None
 KINDS = ('basic', 'banana', 'potato')
 
+def kind_from_lib(v):
+    k = str(v.type).lower()
+    return next((n for n in KINDS if n in k), None)
+
+def kind_from_dll():
+    """Fragt die Voicemeeter-DLL direkt (1 = Basic, 2 = Banana, 3 = Potato)."""
+    import ctypes, os, winreg
+    key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\VB:Voicemeeter {17359A74-1236-5467}')
+    folder = os.path.dirname(winreg.QueryValueEx(key, 'UninstallString')[0])
+    dll = ctypes.CDLL(os.path.join(folder, 'VoicemeeterRemote64.dll'))
+    t = ctypes.c_long()
+    dll.VBVMR_GetVoicemeeterType(ctypes.byref(t))
+    return {1: 'basic', 2: 'banana', 3: 'potato'}.get(t.value)
+
+def kind_from_probe(v):
+    """Notlösung: prüfen, wie viele Strips es gibt."""
+    for idx, name in ((7, 'potato'), (4, 'banana')):
+        try: v.get('Strip[%d].Gain' % idx); return name
+        except Exception: pass
+    return 'basic'
+
 def real_kind(v):
-    """Fragt Voicemeeter selbst, welche Version läuft (Basic/Banana/Potato)."""
-    try:
-        k = str(v.type).lower()
-        for n in KINDS:
-            if n in k: return n
-    except Exception: pass
-    return None
+    for name, fn in (('API', kind_from_lib), ('DLL', lambda x: kind_from_dll()), ('Test', kind_from_probe)):
+        try:
+            k = fn(v)
+            if k: return k, name
+        except Exception as e:
+            print('  Versionserkennung per', name, 'nicht möglich:', e)
+    return None, None
 
 try:
     import voicemeeterlib
@@ -88,14 +111,15 @@ try:
     for kind in kinds:
         try:
             v = voicemeeterlib.api(kind); v.login()
-            real = real_kind(v)
+            real, how = real_kind(v)
+            print('Voicemeeter-Version laut Programm:', real or 'unbekannt', '(erkannt über %s)' % how if how else '')
             if real and real != kind and arg not in KINDS:       # läuft eine andere Version als angenommen -> passend neu verbinden
                 try: v.logout()
                 except Exception: pass
                 v = voicemeeterlib.api(real); v.login(); kind = real
             vm, VMKIND = v, kind
-            print('Voicemeeter erkannt:', real or 'unbekannt', '| verbunden als:', kind)
-            if real is None: print('Hinweis: Version nicht erkennbar. Falls Regler fehlen, Bridge mit Version starten, z. B.: python soundboard_bridge.py potato')
+            print('Voicemeeter verbunden als:', kind)
+            if real is None: print('Hinweis: Version nicht erkennbar. Bridge mit Version starten, z. B.: python soundboard_bridge.py potato')
             break
         except Exception as e:
             vm = None; err = e
@@ -200,13 +224,16 @@ def raw_level(mode, start, n):
     return max(to_db(vm.get_level(mode, c)) for c in range(start, start + n))
 
 def strip_level(i):
+    """Pegel hinter Fader und Mute – so zeigt ihn auch Voicemeeter selbst."""
     best = -200.0
-    try: best = max(best, max(vm.strip[i].levels.prefader))
-    except Exception: pass
+    lv = vm.strip[i].levels
+    for name in ('postmute', 'postfader'):
+        try: best = max(best, max(getattr(lv, name))); break
+        except Exception: pass
     try:
         n = PHYS.get(VMKIND, 5)
         start, cnt = (i * 2, 2) if i < n else (n * 2 + (i - n) * 8, 8)
-        best = max(best, raw_level(0, start, cnt))
+        best = max(best, raw_level(2, start, cnt))
     except Exception as e:
         if ('s', i) not in warned: warned.add(('s', i)); print('Pegel Strip', i, 'nicht lesbar:', e)
     return best
