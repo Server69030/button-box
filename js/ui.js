@@ -31,7 +31,7 @@ $('#tabs').onclick=e=>{const t=e.target;
   if(t.id==='renCat'){const n=prompt('Neuer Name?',cat().name);if(n){cat().name=n;save();render()}}};
 $('#deck').onchange=e=>{D=+e.target.value;C=0;render()};
 $('#addDeck').onclick=()=>{const n=prompt('Name des Decks?');if(n){S.decks.push({name:n,cats:[{name:'Allgemein',rows:[[]]}]});D=S.decks.length-1;C=0;save();render()}};
-$('#stop').onclick=stopAll;
+$('#stop').onclick=()=>guest?guest.send({t:'x'}):stopAll();
 $('#editBtn').onclick=e=>{edit=!edit;e.target.classList.toggle('a',edit);render()};
 $('#theme').onchange=e=>{if(R)return;S.theme=e.target.value;save();render()};
 $('#glow').oninput=e=>{if(R)return;S.glow=e.target.value;save();render()};

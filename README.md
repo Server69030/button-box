@@ -19,6 +19,8 @@ js/mixer.js                    Soundboard-Lautstärke, Anbindung der Geräte-Sei
 js/common/controls.js          Drehregler, Fader, Pegel, Taster
 js/common/link.js              Verbindung der Geräte-Seiten zu Bridge / Raum / Soundboard
 js/common/peer.js              PeerJS-Einstellungen und Fehlertexte
+js/common/access.js            Geräte-Rechte, Gast-Seite (Kennung, Anmeldung, Sperrbildschirm)
+js/perm.js                     Geräte-Rechte, Host-Seite (Liste, Prüfung der Befehle)
 js/mixer/console.js            Aufbau des Pults
 js/controller/controller.js    Controller
 js/sampler/engine.js, ui.js    Sampler (Audio, Effekte, Speicher / Oberfläche)
@@ -77,3 +79,19 @@ Im Bearbeiten-Modus (✎ Bearbeiten) bei den Kategorien auf **⬆ Sounds hochlad
 auswählen, oder die Dateien einfach auf die Seite ziehen. Pro Datei entsteht ein Button in der aktuellen Kategorie.
 Der Name ist der Dateiname ohne Endung, die Reihenfolge ist nach Name sortiert (Sound 2 vor Sound 10), 8 Buttons pro Reihe.
 Dateien, die keine Audio-Dateien sind, werden übersprungen.
+
+## Rechte pro Gerät
+
+Jedes Gerät (Handy, iPad, zweiter PC) bekommt beim ersten Beitritt eine feste Kennung und erscheint am PC unter
+**⌁ Raum → Rechte der Geräte**. Pro Gerät lassen sich **Soundboard, Mixer, Controller und Sampler** einzeln erlauben.
+Änderungen gelten sofort, auch während das Gerät verbunden ist. Unter „Neue Geräte dürfen“ stellst du ein,
+was ein Gerät beim ersten Beitritt bekommt (Standard: alles). ✎ benennt ein Gerät um, ✕ vergisst und trennt es.
+
+- Soundboard, Mixer und Controller werden **am PC erzwungen**: Befehle von gesperrten Seiten werden ignoriert,
+  und eine Seite kann nur Befehle ihrer eigenen Art senden (der Mixer z. B. keine Pads auslösen).
+- Auf dem Gerät sind gesperrte Panels ausgeblendet, ein gesperrtes Panel zeigt einen Sperrbildschirm.
+- Der **Sampler** läuft lokal auf dem Gerät und berührt den PC nicht. Seine Sperre wirkt nur auf der Seite selbst
+  (Sperrbildschirm und ausgeblendeter Link) und ist keine echte Sicherheitsgrenze.
+- Der PC, auf dem das Soundboard läuft, ist nicht eingeschränkt. Die Rechte gelten nur für Geräte, die über den Raumcode beitreten.
+- Geräte, die noch eine alte, im Browser zwischengespeicherte Version der Seite haben, melden sich nicht an und haben keinen Zugriff:
+  Seite am Handy/iPad neu laden.

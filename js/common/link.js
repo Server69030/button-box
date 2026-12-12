@@ -55,9 +55,9 @@ function joinRoom(code){
   p.on('open',()=>{
     const cn=p.connect('sbx-'+code,{reliable:true});link.room=cn;
     cn.on('error',e=>{clearTimeout(to);fail(peerErr(e))});
-    cn.on('open',()=>{clearTimeout(to);done=true;localStorage.sbxRoom=code;chip('#stR','Raum '+code+' ●','ok');
+    cn.on('open',()=>{clearTimeout(to);done=true;cn.send(HELLO());localStorage.sbxRoom=code;chip('#stR','Raum '+code+' ●','ok');
       document.querySelectorAll('.top a').forEach(a=>a.href=a.getAttribute('href').split('?')[0]+'?room='+code);hint('')});
-    cn.on('data',m=>{if(m.t==='m')apply(m.p,m.v);if(m.t==='ms')Object.entries(m.d).forEach(([p,v])=>apply(p,v));if(m.t==='kind')window.onKind?.(m.v);if(m.t==='lv')lv(m);if(m.t==='s')window.onLayout?.(m.d);if(m.t==='l')window.onLit?.(m.id,m.on)});
+    cn.on('data',m=>{if(m.t==='perm')applyPerm(m.p,code);if(m.t==='m')apply(m.p,m.v);if(m.t==='ms')Object.entries(m.d).forEach(([p,v])=>apply(p,v));if(m.t==='kind')window.onKind?.(m.v);if(m.t==='lv')lv(m);if(m.t==='s')window.onLayout?.(m.d);if(m.t==='l')window.onLit?.(m.id,m.on)});
     cn.on('close',()=>chip('#stR','Raum ○'));
   });
 }

@@ -2,13 +2,13 @@
 let roomCode='';
 const code=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
 const rinfo=h=>{$('#rinfo').innerHTML=h;$('#mst').innerHTML=h};
-const count=()=>{const e=$('#cn');if(e)e.textContent=conns.filter(c=>c.open).length};
+const count=()=>{const e=$('#cn');if(e)e.textContent=conns.filter(c=>c.open).length;devUI()};
 function relay(m,from){   // Mixer-Änderung eines Gasts: ausführen und an die anderen weitergeben
   MS[m.p]=m.v;
   if(m.p.startsWith('sb.'))setSb(m.p,m.v,'room');else brs({t:'set',p:m.p,v:m.v});
-  conns.forEach(c=>c!==from&&c.open&&c.send({t:'m',p:m.p,v:m.v}));
+  conns.forEach(c=>c!==from&&c.open&&c.ok&&c.send({t:'m',p:m.p,v:m.v}));
 }
-$('#roomBtn').onclick=()=>{MOB&&!guest?($('#mobile').style.display='flex'):$('#room').showModal()};
+$('#roomBtn').onclick=()=>{if(MOB&&!guest)$('#mobile').style.display='flex';else{devUI();$('#room').showModal()}};
 $('#rcl').onclick=()=>$('#room').close();
 
 /* ---- Host (PC): Raum erstellen ---- */
@@ -17,12 +17,14 @@ function startHost(c){
   const pr=new Peer('sbx-'+c,PEER_OPTS);host=pr;roomCode=c;
   pr.on('open',()=>rinfo(`Raumcode: <b style="font-size:2em;color:var(--glow)">${c}</b><br>Link: ${location.origin+location.pathname}?room=${c}<br>Verbunden: <span id="cn">0</span><br><small>Diese Seite offen lassen – bei einem Neuladen ändert sich der Code.</small>`));
   pr.on('connection',cn=>{conns.push(cn);
-    cn.on('open',()=>{cn.send({t:'s',d:S});if(KIND)cn.send({t:'kind',v:KIND});Object.entries(MS).forEach(([k,v])=>cn.send({t:'m',p:k,v}));count()});
+    cn.on('open',count);      // Stand und Rechte gibt es erst nach der Anmeldung ('hi') des Geräts, siehe perm.js
     cn.on('close',()=>{cn.hd?.forEach(releasePad);count()});   // bricht die Verbindung ab, werden gehaltene Tasten losgelassen
-    cn.on('data',m=>{if(m.t==='p'){const x=everyPad().find(y=>y.id===m.id);if(x){(cn.hd=cn.hd||new Set()).add(x.id);runPad(x,true)}}
+    cn.on('data',m=>{if(m.t==='hi')return identify(cn,m);if(!allowed(cn,m))return;   // alles andere nur mit Recht für diese Seite
+      if(m.t==='p'){const x=everyPad().find(y=>y.id===m.id);if(x){(cn.hd=cn.hd||new Set()).add(x.id);runPad(x,true)}}
       if(m.t==='pu'){cn.hd?.delete(m.id);releasePad(m.id)}
       if(m.t==='m')relay(m,cn);if(m.t==='x')stopAll()})});
   pr.on('disconnected',()=>{try{pr.reconnect()}catch{}});
+  devUI();
   pr.on('error',e=>{if(e.type==='unavailable-id'){try{pr.destroy()}catch{}return startHost(code())}rinfo(peerErr(e))});
 }
 $('#rhost').onclick=()=>{
@@ -44,8 +46,8 @@ function join(c){
     rinfo('2/2 Suche Raum '+c+' … (kann bis zu 20 Sekunden dauern)');
     const cn=p.connect('sbx-'+c,{reliable:true});
     cn.on('error',e=>{clearTimeout(to);fail(peerErr(e))});
-    cn.on('open',()=>{clearTimeout(to);done=true;guest=cn;roomCode=c;localStorage.sbxRoom=c;$('#mobile').style.display='none';$('#room').close?.();document.title='Raum '+c});
-    cn.on('data',m=>{if(m.t==='s'){R=m.d;render()}if(m.t==='l')lit(m.id,m.on)});
+    cn.on('open',()=>{clearTimeout(to);done=true;guest=cn;roomCode=c;cn.send(HELLO());localStorage.sbxRoom=c;$('#mobile').style.display='none';$('#room').close?.();document.title='Raum '+c});
+    cn.on('data',m=>{if(m.t==='s'){R=m.d;render()}if(m.t==='l')lit(m.id,m.on);if(m.t==='perm')applyPerm(m.p,roomCode)});
     cn.on('close',()=>{guest=null;R=null;rinfo('Verbindung getrennt');if(MOB)$('#mobile').style.display='flex';render()});
   });
 }

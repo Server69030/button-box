@@ -38,6 +38,7 @@
 
 <dialog id="room"><h3 style="margin:0">Raum</h3><div id="rinfo" style="margin:10px 0"></div>
 <button id="rhost" class="pc tab a">Raum erstellen (dieser PC führt alles aus)</button>
+<div id="devBox" style="display:none"><label>Rechte der Geräte (Handy, iPad …)</label><div id="devNew" class="dv"></div><div id="devList"></div></div>
 <label>Raum beitreten</label><input id="rcode" maxlength="7" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Code" style="text-transform:uppercase"><button id="rjoin" style="margin-top:8px">Beitreten</button>
 <div><button id="rcl" style="margin-top:12px">Schließen</button></div></dialog>
 
@@ -54,6 +55,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="js/common/peer.js"></script>
+<script src="js/common/access.js"></script>
 <script src="js/state.js"></script>
 <script src="js/bridge.js"></script>
 <script src="js/audio.js"></script>
@@ -62,6 +64,7 @@
 <script src="js/upload.js"></script>
 <script src="js/keyboard.js"></script>
 <script src="js/mixer.js"></script>
+<script src="js/perm.js"></script>
 <script src="js/rooms.js"></script>
 <script src="js/main.js"></script>
 </body>
