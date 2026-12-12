@@ -1,27 +1,39 @@
 # Soundboard
 
 Web-Soundboard mit Decks, Kategorien, Reihen, Buttons mit mehreren Aktionen (Sounds und PC-Tasten),
-Raumcodes (Handy/iPad als Fernbedienung), MIDI, Voicemeeter und einer eigenen Mixer-Seite.
+Raumcodes (Handy/iPad als Fernbedienung), MIDI, Voicemeeter und drei Geräte-Seiten:
+Mixer, Controller und Sampler.
 
 ## Struktur
 
 ```
-index.html                    Soundboard
-mixer.html                    Mixer-Seite (Pult mit Fadern, Drehreglern, Pegelanzeigen)
-css/style.css                 Design Soundboard
-css/mixer.css                 Design Mixer
-js/state.js ... js/main.js    Soundboard (Daten, Audio, Darstellung, Editor, Tastatur, Räume)
-js/mixer.js                   Soundboard-Lautstärke, Anbindung an die Mixer-Seite
-js/mixer/controls.js          Drehregler, Fader, Pegel, Taster
-js/mixer/console.js           Aufbau des Pults
-js/mixer/link.js              Verbindung zu Bridge / Raum
-bridge/soundboard_bridge.py   Skript für den PC (Tasten, MIDI, Voicemeeter)
+index.html                     Soundboard (Hauptseite, spielt die Sounds ab)
+mixer.html                     Mischpult: Fader, Drehregler, Pegel (Soundboard + Voicemeeter)
+controller.html                Pad-Controller: 4x5 Pads, 4 Lautstärke-Regler, Kategorien, Strobe/Blinder/Blackout
+sampler.html                   Sampler: 16 Pads, 10 Bänke, Effekte, Aufnahme (läuft eigenständig)
+css/style.css                  Design Soundboard
+css/common.css                 gemeinsame Basis der Geräte-Seiten
+css/mixer.css, controller.css, sampler.css
+js/state.js ... js/main.js     Soundboard (Daten, Audio, Darstellung, Editor, Tastatur, Räume)
+js/mixer.js                    Soundboard-Lautstärke, Anbindung der Geräte-Seiten
+js/common/controls.js          Drehregler, Fader, Pegel, Taster
+js/common/link.js              Verbindung der Geräte-Seiten zu Bridge / Raum / Soundboard
+js/common/peer.js              PeerJS-Einstellungen und Fehlertexte
+js/mixer/console.js            Aufbau des Pults
+js/controller/controller.js    Controller
+js/sampler/engine.js, ui.js    Sampler (Audio, Effekte, Speicher / Oberfläche)
+bridge/soundboard_bridge.py    Skript für den PC (Tasten, MIDI, Voicemeeter)
 ```
 
 ## Auf GitHub veröffentlichen
 
 1. Ordnerinhalt in ein GitHub-Repo hochladen.
 2. Settings -> Pages -> Branch `main`, Ordner `/ (root)`.
+
+## Räume (Handy/iPad)
+
+Am PC auf der Soundboard-Seite "Raum" -> "Raum erstellen". Die Seite danach offen lassen.
+Am Handy/iPad den Code eingeben. Die Verbindung läuft über PeerJS (WebRTC), dafür ist Internet nötig.
 
 ## Bridge (am PC)
 
@@ -34,7 +46,7 @@ Das Skript über den Button "Bridge" auf der Webseite herunterladen, damit die r
 eingetragen wird. Für MIDI unter Windows loopMIDI installieren. Chrome/Edge fragen beim ersten
 Verbinden nach dem Zugriff auf das lokale Netzwerk: Zulassen.
 
-## Mixer
+## Controller und Mixer
 
-Am PC: mixer.html öffnen und auf "Mit Bridge verbinden" klicken. Am Handy/iPad: Raumcode eingeben
-(der PC muss den Raum auf der Soundboard-Seite erstellt haben).
+Beide lösen Dinge im Soundboard aus, die Soundboard-Seite muss dafür auf dem PC offen sein.
+Am PC direkt (gleicher Browser), am Handy/iPad über den Raumcode.

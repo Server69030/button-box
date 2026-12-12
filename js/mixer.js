@@ -10,9 +10,12 @@ function setSb(p,v,src){
 }
 bcl.onmessage=e=>{if(guest)return;const m=e.data;
   if(m.t==='set'&&m.p.startsWith('sb.'))setSb(m.p,m.v,'bc');
-  if(m.t==='hello'){bcl.postMessage({t:'set',p:'sb.gain',v:MS['sb.gain']});bcl.postMessage({t:'set',p:'sb.mute',v:MS['sb.mute']})}};
+  if(m.t==='play'){const x=everyPad().find(y=>y.id===m.id);if(x)runPad(x)}
+  if(m.t==='stop')stopAll();
+  if(m.t==='hello'){bcl.postMessage({t:'set',p:'sb.gain',v:MS['sb.gain']});bcl.postMessage({t:'set',p:'sb.mute',v:MS['sb.mute']});bcl.postMessage({t:'layout',d:S})}};
 /* Pegel des Soundboards für die Mixer-Seite */
 const an=ac.createAnalyser();an.fftSize=512;master.connect(an);const ab=new Float32Array(512);
 setInterval(()=>{if(guest)return;an.getFloatTimeDomainData(ab);let pk=0;for(const x of ab)pk=Math.max(pk,Math.abs(x));
   const d=pk>0?20*Math.log10(pk):-100;bcl.postMessage({t:'lv',sb:d});if(host&&conns.length)bc({t:'lv',sb:d})},90);
-$('#mixBtn').onclick=()=>{location.href='mixer.html'+(guest?'?room='+roomCode:'')};
+const go=p=>()=>{location.href=p+(guest?'?room='+roomCode:'')};
+$('#mixBtn').onclick=go('mixer.html');$('#ctlBtn').onclick=go('controller.html');$('#spBtn').onclick=go('sampler.html');

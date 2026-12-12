@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soundboard · Controller</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/controller.css">
+</head>
+<body>
+<nav class="top">
+  <a href="index.html" id="back">← Soundboard</a>
+  <a href="mixer.html">Mixer</a><a href="controller.html">Controller</a><a href="sampler.html">Sampler</a>
+  <span class="logo">CONTROLLER</span>
+  <span class="chip" id="stB">Bridge ○</span><button class="pc" id="bB">Mit Bridge verbinden</button>
+  <span class="chip" id="stR">Raum ○</span><input id="rc" maxlength="7" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Raumcode"><button id="rB">Beitreten</button>
+  <div id="hint"></div>
+</nav>
+<div class="dev" id="dev">
+  <aside class="side" id="sl"></aside>
+  <section class="mid">
+    <div class="scr">
+      <div class="hd"><b id="pg">–</b><span>MAIN<em id="mainv">100%</em></span><span>BPM<em id="bpmv">120.0</em></span><button id="deckB" title="Nächstes Deck">DECK</button></div>
+      <div class="cols" id="cols"></div>
+    </div>
+    <div class="kn4" id="kn4"></div>
+    <div class="pads" id="pads"></div>
+  </section>
+  <aside class="side" id="sr"></aside>
+</div>
+<p class="note">Der Controller löst die Buttons deines Soundboards aus. Das Soundboard (index.html) muss dafür auf dem PC geöffnet sein.</p>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/common/peer.js"></script>
+<script src="js/common/controls.js"></script>
+<script src="js/controller/controller.js"></script>
+<script src="js/common/link.js"></script>
+</body>
+</html>

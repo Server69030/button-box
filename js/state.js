@@ -9,7 +9,7 @@ let S;try{S=JSON.parse(localStorage.sbx)}catch{}S=S||def();
 S.decks.forEach(d=>d.cats.forEach(c=>c.rows.forEach(r=>r.forEach(p=>{if(!p.a){p.a=p.s?[{id:p.id,y:'s',v:p.v??1,f:p.s}]:[]}p.m=p.m||'par'}))));
 let R=null,D=0,C=0,edit=false,host=null,guest=null,conns=[],ed=null,edFiles={},tgt=0,gen=0,br=null;
 const view=()=>R||S,cur=()=>view().decks[Math.min(D,view().decks.length-1)],cat=()=>cur().cats[Math.min(C,cur().cats.length-1)];
-const save=()=>{localStorage.sbx=JSON.stringify(S);if(host)bc({t:'s',d:S})};
+const save=()=>{localStorage.sbx=JSON.stringify(S);if(host)bc({t:'s',d:S});if(typeof bcl!=='undefined')bcl.postMessage({t:'layout',d:S})};
 const bc=m=>conns.forEach(c=>c.open&&c.send(m));
 const allPads=()=>cur().cats.flatMap(c=>c.rows.flat());
 const everyPad=()=>S.decks.flatMap(d=>d.cats.flatMap(c=>c.rows.flat()));

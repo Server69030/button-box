@@ -4,22 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soundboard · Mixer</title>
+<link rel="stylesheet" href="css/common.css">
 <link rel="stylesheet" href="css/mixer.css">
 </head>
 <body>
 <nav class="top">
   <a href="index.html" id="back">← Soundboard</a>
+  <a href="mixer.html">Mixer</a><a href="controller.html">Controller</a><a href="sampler.html">Sampler</a>
   <span class="logo">MIXER</span>
   <span class="chip" id="stB">Bridge ○</span>
   <button class="pc" id="bB">Mit Bridge verbinden</button>
   <span class="chip" id="stR">Raum ○</span>
-  <input id="rc" maxlength="5" placeholder="Raumcode"><button id="rB">Beitreten</button>
+  <input id="rc" maxlength="7" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Raumcode"><button id="rB">Beitreten</button>
   <div id="hint"></div>
 </nav>
 <div class="stage"><div class="desk" id="desk"><i class="cheek"></i><div class="panel" id="panel"></div><i class="cheek"></i></div></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/mixer/controls.js"></script>
+<script src="js/common/peer.js"></script>
+<script src="js/common/controls.js"></script>
 <script src="js/mixer/console.js"></script>
-<script src="js/mixer/link.js"></script>
+<script src="js/common/link.js"></script>
 </body>
 </html>

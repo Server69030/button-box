@@ -5,7 +5,7 @@ const put=async(k,v)=>(await idb).transaction('s','readwrite').objectStore('s').
 const get=async k=>{const d=await idb;return new Promise(r=>{const o=d.transaction('s').objectStore('s').get(k);o.onsuccess=()=>r(o.result)})};
 const bufs={},cnt={},srcs=[];
 async function buf(id){if(bufs[id])return bufs[id];const b=await get(id);if(!b)return null;return bufs[id]=await ac.decodeAudioData(await b.arrayBuffer())}
-function lit(id,on){document.querySelectorAll(`[data-id="${id}"]`).forEach(e=>e.classList.toggle('on',on));if(host)bc({t:'l',id,on})}
+function lit(id,on){document.querySelectorAll(`[data-id="${id}"]`).forEach(e=>e.classList.toggle('on',on));if(host)bc({t:'l',id,on});if(typeof bcl!=='undefined')bcl.postMessage({t:'lit',id,on})}
 async function snd(a){
   await ac.resume();const b=await buf(a.id);if(!b)return sleep(300);
   return new Promise(res=>{const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=a.v??1;s.buffer=b;s.connect(g).connect(master);s.onended=res;srcs.push(s);s.start()});

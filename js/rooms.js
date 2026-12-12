@@ -10,21 +10,41 @@ function relay(m,from){   // Mixer-Änderung eines Gasts: ausführen und an die 
 }
 $('#roomBtn').onclick=()=>{MOB&&!guest?($('#mobile').style.display='flex'):$('#room').showModal()};
 $('#rcl').onclick=()=>$('#room').close();
-$('#rhost').onclick=()=>{
-  const c=code(),pr=new Peer('sbx-'+c);host=pr;roomCode=c;
-  pr.on('open',()=>rinfo(`Raumcode: <b style="font-size:2em;color:var(--glow)">${c}</b><br>Link: ${location.origin+location.pathname}?room=${c}<br>Verbunden: <span id="cn">0</span>`));
+
+/* ---- Host (PC): Raum erstellen ---- */
+function startHost(c){
+  rinfo('Verbinde mit dem Vermittlungsserver …');
+  const pr=new Peer('sbx-'+c,PEER_OPTS);host=pr;roomCode=c;
+  pr.on('open',()=>rinfo(`Raumcode: <b style="font-size:2em;color:var(--glow)">${c}</b><br>Link: ${location.origin+location.pathname}?room=${c}<br>Verbunden: <span id="cn">0</span><br><small>Diese Seite offen lassen – bei einem Neuladen ändert sich der Code.</small>`));
   pr.on('connection',cn=>{conns.push(cn);
     cn.on('open',()=>{cn.send({t:'s',d:S});Object.entries(MS).forEach(([k,v])=>cn.send({t:'m',p:k,v}));count()});
     cn.on('close',count);
-    cn.on('data',m=>{if(m.t==='p'){const x=everyPad().find(y=>y.id===m.id);if(x)runPad(x)}if(m.t==='m')relay(m,cn)})});
-  pr.on('error',e=>rinfo('Fehler: '+e.type));
+    cn.on('data',m=>{if(m.t==='p'){const x=everyPad().find(y=>y.id===m.id);if(x)runPad(x)}if(m.t==='m')relay(m,cn);if(m.t==='x')stopAll()})});
+  pr.on('disconnected',()=>{try{pr.reconnect()}catch{}});
+  pr.on('error',e=>{if(e.type==='unavailable-id'){try{pr.destroy()}catch{}return startHost(code())}rinfo(peerErr(e))});
+}
+$('#rhost').onclick=()=>{
+  if(!PEER_OK())return rinfo(PEER_MISSING);
+  if(host){try{host.destroy()}catch{}conns.length=0;host=null}
+  startHost(code());
 };
+
+/* ---- Gast (Handy/iPad/anderer PC): Raum beitreten ---- */
 function join(c){
-  c=c.trim().toUpperCase();if(!c)return;rinfo('Verbinde …');
-  const p=new Peer(),cn=p.connect('sbx-'+c,{reliable:true});
-  cn.on('open',()=>{guest=cn;roomCode=c;localStorage.sbxRoom=c;$('#mobile').style.display='none';$('#room').close?.();document.title='Raum '+c});
-  cn.on('data',m=>{if(m.t==='s'){R=m.d;render()}if(m.t==='l')lit(m.id,m.on)});
-  cn.on('close',()=>{guest=null;R=null;rinfo('Verbindung getrennt');if(MOB)$('#mobile').style.display='flex';render()});
-  p.on('error',()=>rinfo('Raum nicht gefunden'));
+  c=c.replace(/\s/g,'').toUpperCase();if(!c)return;
+  if(!PEER_OK())return rinfo(PEER_MISSING);
+  rinfo('1/2 Verbinde mit dem Vermittlungsserver …');
+  const p=new Peer(undefined,PEER_OPTS);let done=false;
+  const fail=t=>{if(done)return;done=true;rinfo(t);try{p.destroy()}catch{}};
+  const to=setTimeout(()=>fail(PEER_TIMEOUT),20000);
+  p.on('error',e=>{clearTimeout(to);fail(peerErr(e))});
+  p.on('open',()=>{
+    rinfo('2/2 Suche Raum '+c+' … (kann bis zu 20 Sekunden dauern)');
+    const cn=p.connect('sbx-'+c,{reliable:true});
+    cn.on('error',e=>{clearTimeout(to);fail(peerErr(e))});
+    cn.on('open',()=>{clearTimeout(to);done=true;guest=cn;roomCode=c;localStorage.sbxRoom=c;$('#mobile').style.display='none';$('#room').close?.();document.title='Raum '+c});
+    cn.on('data',m=>{if(m.t==='s'){R=m.d;render()}if(m.t==='l')lit(m.id,m.on)});
+    cn.on('close',()=>{guest=null;R=null;rinfo('Verbindung getrennt');if(MOB)$('#mobile').style.display='flex';render()});
+  });
 }
 $('#rjoin').onclick=()=>join($('#rcode').value);$('#mgo').onclick=()=>join($('#mcode').value);
