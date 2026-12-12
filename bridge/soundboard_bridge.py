@@ -1,11 +1,26 @@
 # Soundboard-Bridge: drueckt PC-Tasten, sendet MIDI, steuert Voicemeeter
 # pip install websockets pynput rtmidi2 voicemeeter-api
 # Start: python soundboard_bridge.py [banana|potato|basic]
-import asyncio, json, re, sys
+import asyncio, json, math, re, sys
 import websockets
 from pynput.keyboard import Controller, Key
 
 ORIGINS = ['__ORIGIN__']  # wird beim Download von der Webseite automatisch eingesetzt
+if ORIGINS == ['__' + 'ORIGIN__']:
+    # Skript wurde nicht über den Download-Button der Webseite geholt: Adresse der Seite einmal abfragen und merken
+    import os
+    from urllib.parse import urlparse
+    cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bridge_origin.txt')
+    saved = open(cfg, encoding='utf-8').read().strip() if os.path.exists(cfg) else ''
+    if not saved:
+        saved = input('Adresse deiner Soundboard-Seite (z. B. https://name.github.io): ').strip()
+        open(cfg, 'w', encoding='utf-8').write(saved)
+    ORIGINS = []
+    for a in saved.replace(';', ',').split(','):
+        a = a.strip()
+        if a:
+            u = urlparse(a if '://' in a else 'https://' + a)
+            ORIGINS.append(('%s://%s' % (u.scheme, u.netloc)).lower())
 kb = Controller()
 SPECIAL = {'Enter': Key.enter, 'NumpadEnter': Key.enter, 'Space': Key.space, 'Tab': Key.tab,
            'Escape': Key.esc, 'Backspace': Key.backspace, 'ArrowUp': Key.up, 'ArrowDown': Key.down,
@@ -153,15 +168,42 @@ def sync(full=False):
     if changed and clients:
         websockets.broadcast(clients, json.dumps({'t': 'sets', 'd': changed}))
 
+# Pegel: Hardware-Strips haben 2 Kanäle, virtuelle Strips 8, Busse 8 (Reihenfolge laut Voicemeeter Remote API)
+PHYS = {'basic': 2, 'banana': 3, 'potato': 5}
+warned = set()
+
+def to_db(x):
+    if x < 0: return x                       # schon in dB
+    if x == 0: return -200.0
+    return 20 * math.log10(x) if x <= 8 else x   # linearer Wert -> dB
+
+def raw_level(mode, start, n):
+    return max(to_db(vm.get_level(mode, c)) for c in range(start, start + n))
+
+def strip_level(i):
+    best = -200.0
+    try: best = max(best, max(vm.strip[i].levels.prefader))
+    except Exception: pass
+    try:
+        n = PHYS.get(VMKIND, 5)
+        start, cnt = (i * 2, 2) if i < n else (n * 2 + (i - n) * 8, 8)
+        best = max(best, raw_level(0, start, cnt))
+    except Exception as e:
+        if ('s', i) not in warned: warned.add(('s', i)); print('Pegel Strip', i, 'nicht lesbar:', e)
+    return best
+
+def bus_level(i):
+    best = -200.0
+    try: best = max(best, max(vm.bus[i].levels.all))
+    except Exception: pass
+    try: best = max(best, raw_level(3, i * 8, 8))
+    except Exception as e:
+        if ('b', i) not in warned: warned.add(('b', i)); print('Pegel Bus', i, 'nicht lesbar:', e)
+    return best
+
 def levels():
-    s, b = [], []
-    for i in range(min(len(vm.strip), 8)):
-        try: s.append(max(vm.strip[i].levels.prefader))
-        except Exception: s.append(-100)
-    for i in range(min(len(vm.bus), 8)):
-        try: b.append(max(vm.bus[i].levels.all))
-        except Exception: b.append(-100)
-    return {'t': 'lv', 's': s, 'b': b}
+    return {'t': 'lv', 's': [strip_level(i) for i in range(min(len(vm.strip), 8))],
+            'b': [bus_level(i) for i in range(min(len(vm.bus), 8))]}
 
 clients = set()
 async def handler(ws):
