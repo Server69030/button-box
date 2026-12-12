@@ -14,7 +14,7 @@ sampler.html                   Sampler: 16 Pads, 10 Bänke, Effekte, Aufnahme (l
 css/style.css                  Design Soundboard
 css/common.css                 gemeinsame Basis der Geräte-Seiten
 css/mixer.css, controller.css, sampler.css
-js/state.js ... js/main.js     Soundboard (Daten, Audio, Darstellung, Editor, Tastatur, Räume)
+js/state.js ... js/main.js     Soundboard (Daten, Audio, Darstellung, Editor, Upload, Tastatur, Räume)
 js/mixer.js                    Soundboard-Lautstärke, Anbindung der Geräte-Seiten
 js/common/controls.js          Drehregler, Fader, Pegel, Taster
 js/common/link.js              Verbindung der Geräte-Seiten zu Bridge / Raum / Soundboard
@@ -70,3 +70,10 @@ Im Button-Editor hat jede PC-Taste einen Modus:
 
 „Stopp“ lässt alle gehaltenen Tasten los. Bricht die Verbindung (Bridge oder Raum) ab, werden sie ebenfalls freigegeben.
 Nach dieser Änderung das Bridge-Skript **neu herunterladen** (Version 2026-12-13-a).
+
+## Viele Sounds auf einmal hochladen
+
+Im Bearbeiten-Modus (✎ Bearbeiten) bei den Kategorien auf **⬆ Sounds hochladen** klicken und beliebig viele Audio-Dateien
+auswählen, oder die Dateien einfach auf die Seite ziehen. Pro Datei entsteht ein Button in der aktuellen Kategorie.
+Der Name ist der Dateiname ohne Endung, die Reihenfolge ist nach Name sortiert (Sound 2 vor Sound 10), 8 Buttons pro Reihe.
+Dateien, die keine Audio-Dateien sind, werden übersprungen.

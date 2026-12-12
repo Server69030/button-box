@@ -7,7 +7,7 @@ function render(){
   $('#theme').value=v.theme;$('#glow').value=v.glow;
   D=Math.min(D,v.decks.length-1);C=Math.min(C,cur().cats.length-1);
   $('#deck').innerHTML=v.decks.map((d,i)=>`<option value="${i}" ${i==D?'selected':''}>${esc(d.name)}</option>`).join('');
-  $('#tabs').innerHTML=cur().cats.map((c,i)=>`<button class="tab ${i==C?'a':''}" data-c="${i}">${esc(c.name)}</button>`).join('')+(edit?'<button class="pc" id="addCat">+ Kategorie</button><button class="pc" id="renCat">✎ Name</button>':'');
+  $('#tabs').innerHTML=cur().cats.map((c,i)=>`<button class="tab ${i==C?'a':''}" data-c="${i}">${esc(c.name)}</button>`).join('')+(edit?'<button class="pc" id="addCat">+ Kategorie</button><button class="pc" id="renCat">✎ Name</button><button class="pc" id="upCat" title="Mehrere Audio-Dateien auswählen – jede wird ein Button, der Name kommt vom Dateinamen">⬆ Sounds hochladen</button>':'');
   $('#grid').innerHTML=cat().rows.map((r,ri)=>`<div class="row">${r.map(p=>`<button class="pad ${cnt[p.id]>0?'on':''}" data-id="${p.id}" ${p.c?`style="--g:${p.c}"`:''}><b>${esc(p.n)}</b><i>${badge(p)}</i></button>`).join('')}${edit?`<button class="pad add" data-ar="${ri}">+ Button</button>`:''}</div>`).join('')+(edit?'<button class="add" id="addRow" style="padding:14px">+ Reihe</button>':'');
   document.body.classList.toggle('edit',edit);
 }
