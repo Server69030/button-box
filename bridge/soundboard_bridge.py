@@ -69,15 +69,34 @@ except Exception as e:
 
 VMKIND = None
 vm = None
+KINDS = ('basic', 'banana', 'potato')
+
+def real_kind(v):
+    """Fragt Voicemeeter selbst, welche Version läuft (Basic/Banana/Potato)."""
+    try:
+        k = str(v.type).lower()
+        for n in KINDS:
+            if n in k: return n
+    except Exception: pass
+    return None
+
 try:
     import voicemeeterlib
     arg = sys.argv[1].lower() if len(sys.argv) > 1 else ''
-    kinds = [arg] if arg in ('basic', 'banana', 'potato') else ['banana', 'potato', 'basic']
+    kinds = [arg] if arg in KINDS else ['potato', 'banana', 'basic']
     err = None
     for kind in kinds:
         try:
-            vm = voicemeeterlib.api(kind); vm.login()
-            VMKIND = kind; print('Voicemeeter verbunden:', kind); break
+            v = voicemeeterlib.api(kind); v.login()
+            real = real_kind(v)
+            if real and real != kind and arg not in KINDS:       # läuft eine andere Version als angenommen -> passend neu verbinden
+                try: v.logout()
+                except Exception: pass
+                v = voicemeeterlib.api(real); v.login(); kind = real
+            vm, VMKIND = v, kind
+            print('Voicemeeter erkannt:', real or 'unbekannt', '| verbunden als:', kind)
+            if real is None: print('Hinweis: Version nicht erkennbar. Falls Regler fehlen, Bridge mit Version starten, z. B.: python soundboard_bridge.py potato')
+            break
         except Exception as e:
             vm = None; err = e
     if vm is None: print('Voicemeeter nicht verfuegbar:', err)
