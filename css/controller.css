@@ -39,3 +39,5 @@ body{background:radial-gradient(900px 500px at 50% -10%,#24242b,#09090b 70%) #09
 .dark .pd{opacity:.07}.dark .pd.on{opacity:.4}
 .note{max-width:640px;margin:6px auto 30px;padding:0 14px;text-align:center;color:#777;font-size:11px}
 @media(max-width:600px){.dev{grid-template-columns:62px minmax(0,1fr) 62px;gap:8px;padding:8px}.sb{font-size:9px}.pads{gap:7px}.hd{gap:8px}}
+
+.pd{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

@@ -59,3 +59,14 @@ Nicht jede Version unterstützt jeden Regler; die Bridge überspringt, was Voice
 
 Beide lösen Dinge im Soundboard aus, die Soundboard-Seite muss dafür auf dem PC offen sein.
 Am PC direkt (gleicher Browser), am Handy/iPad über den Raumcode.
+
+## PC-Tasten: kurz, halten, umschalten
+
+Im Button-Editor hat jede PC-Taste einen Modus:
+
+- **kurz drücken**: wie bisher, mit einstellbarer Dauer in ms
+- **halten (solange Button gedrückt)**: die Taste bleibt unten, bis du den Button loslässt (Maus, Finger, Controller-Pad oder Raum-Handy)
+- **umschalten (an/aus)**: erster Druck hält die Taste, der nächste Druck lässt sie los
+
+„Stopp“ lässt alle gehaltenen Tasten los. Bricht die Verbindung (Bridge oder Raum) ab, werden sie ebenfalls freigegeben.
+Nach dieser Änderung das Bridge-Skript **neu herunterladen** (Version 2026-12-13-a).

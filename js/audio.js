@@ -10,13 +10,28 @@ async function snd(a){
   await ac.resume();const b=await buf(a.id);if(!b)return sleep(300);
   return new Promise(res=>{const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=a.v??1;s.buffer=b;s.connect(g).connect(master);s.onended=res;srcs.push(s);s.start()});
 }
-const act=async a=>{if(a.y==='k'){brs({t:'key',code:a.k,k:lbl(a.k),hold:a.h||60});await sleep((a.h||60)+60)}else await snd(a)};
+/* PC-Tasten: kurz (ms), halten solange der Button gedrückt ist ('hold'), umschalten ('tog') */
+const holdW={},latch={},pressed={};
+const kd=a=>brs({t:'kd',code:a.k,k:lbl(a.k)}),ku=a=>brs({t:'ku',code:a.k,k:lbl(a.k)});
+const tap=async a=>{brs({t:'key',code:a.k,k:lbl(a.k),hold:a.h||60});await sleep((a.h||60)+60)};
+const act=async(a,p,canHold)=>{
+  if(a.y!=='k')return snd(a);
+  if(!a.k)return;
+  if(a.hm==='hold'&&canHold&&pressed[p.id]){      // Taste bleibt unten, bis der Button losgelassen wird
+    kd(a);await new Promise(r=>(holdW[p.id]=holdW[p.id]||[]).push(r));ku(a);return}
+  if(a.hm==='tog'){
+    if(latch[a.id]){latch[a.id]();return}          // zweiter Druck: Taste loslassen
+    kd(a);await new Promise(r=>latch[a.id]=()=>{delete latch[a.id];r()});ku(a);return}
+  return tap(a)};                                   // sonst (oder Button schon losgelassen): kurz antippen
+function releasePad(id){pressed[id]=false;(holdW[id]||[]).splice(0).forEach(r=>r())}
 const note=p=>p.mn!=null&&p.mn!==''?+p.mn:36+Math.max(0,allPads().findIndex(x=>x.id===p.id))%92;
-async function runPad(p){
+async function runPad(p,canHold){   // canHold: der Auslöser meldet auch das Loslassen (releasePad)
   const g=gen;cnt[p.id]=(cnt[p.id]||0)+1;lit(p.id,true);brs({t:'note',n:note(p),on:1});
-  if(p.m==='seq'){for(const a of p.a){if(g!==gen)break;await act(a)}}else await Promise.all(p.a.map(act));
+  if(canHold)pressed[p.id]=true;
+  if(p.m==='seq'){for(const a of p.a){if(g!==gen)break;await act(a,p,canHold)}}else await Promise.all(p.a.map(a=>act(a,p,canHold)));
   await sleep(150);brs({t:'note',n:note(p),on:0});
   if(--cnt[p.id]<=0)lit(p.id,false);
 }
-const trigger=p=>guest?guest.send({t:'p',id:p.id}):runPad(p);
-function stopAll(){gen++;srcs.splice(0).forEach(s=>{try{s.stop()}catch{}})}
+const trigger=p=>guest?guest.send({t:'p',id:p.id}):runPad(p,true);
+const untrigger=p=>guest?guest.send({t:'pu',id:p.id}):releasePad(p.id);
+function stopAll(){gen++;srcs.splice(0).forEach(s=>{try{s.stop()}catch{}});Object.keys(pressed).forEach(releasePad);Object.values(latch).forEach(f=>f())}

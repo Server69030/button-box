@@ -10,7 +10,8 @@ function setSb(p,v,src){
 }
 bcl.onmessage=e=>{if(guest)return;const m=e.data;
   if(m.t==='set'&&m.p.startsWith('sb.'))setSb(m.p,m.v,'bc');
-  if(m.t==='play'){const x=everyPad().find(y=>y.id===m.id);if(x)runPad(x)}
+  if(m.t==='play'){const x=everyPad().find(y=>y.id===m.id);if(x)runPad(x,true)}
+  if(m.t==='release')releasePad(m.id);
   if(m.t==='stop')stopAll();
   if(m.t==='hello'){bcl.postMessage({t:'set',p:'sb.gain',v:MS['sb.gain']});bcl.postMessage({t:'set',p:'sb.mute',v:MS['sb.mute']});bcl.postMessage({t:'layout',d:S})}};
 /* Pegel des Soundboards für die Mixer-Seite */

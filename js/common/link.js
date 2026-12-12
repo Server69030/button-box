@@ -21,6 +21,7 @@ link.send=(p,v)=>{VAL[p]=+v;
 
 /* Buttons des Soundboards auslösen / alles stoppen (Controller-Seiten) */
 link.play=id=>{if(link.room&&link.room.open)link.room.send({t:'p',id});else bcl.postMessage({t:'play',id})};
+link.release=id=>{if(link.room&&link.room.open)link.room.send({t:'pu',id});else bcl.postMessage({t:'release',id})};
 link.stop=()=>{if(link.room&&link.room.open)link.room.send({t:'x'});else bcl.postMessage({t:'stop'})};
 
 /* Bridge (nur am PC) */

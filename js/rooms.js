@@ -18,8 +18,10 @@ function startHost(c){
   pr.on('open',()=>rinfo(`Raumcode: <b style="font-size:2em;color:var(--glow)">${c}</b><br>Link: ${location.origin+location.pathname}?room=${c}<br>Verbunden: <span id="cn">0</span><br><small>Diese Seite offen lassen – bei einem Neuladen ändert sich der Code.</small>`));
   pr.on('connection',cn=>{conns.push(cn);
     cn.on('open',()=>{cn.send({t:'s',d:S});if(KIND)cn.send({t:'kind',v:KIND});Object.entries(MS).forEach(([k,v])=>cn.send({t:'m',p:k,v}));count()});
-    cn.on('close',count);
-    cn.on('data',m=>{if(m.t==='p'){const x=everyPad().find(y=>y.id===m.id);if(x)runPad(x)}if(m.t==='m')relay(m,cn);if(m.t==='x')stopAll()})});
+    cn.on('close',()=>{cn.hd?.forEach(releasePad);count()});   // bricht die Verbindung ab, werden gehaltene Tasten losgelassen
+    cn.on('data',m=>{if(m.t==='p'){const x=everyPad().find(y=>y.id===m.id);if(x){(cn.hd=cn.hd||new Set()).add(x.id);runPad(x,true)}}
+      if(m.t==='pu'){cn.hd?.delete(m.id);releasePad(m.id)}
+      if(m.t==='m')relay(m,cn);if(m.t==='x')stopAll()})});
   pr.on('disconnected',()=>{try{pr.reconnect()}catch{}});
   pr.on('error',e=>{if(e.type==='unavailable-id'){try{pr.destroy()}catch{}return startHost(code())}rinfo(peerErr(e))});
 }

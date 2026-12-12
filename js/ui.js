@@ -1,7 +1,7 @@
 /* Darstellung: Decks, Kategorien, Reihen, Buttons, Design */
 const LB={KeyY:'Z',KeyZ:'Y',Minus:'ß',Equal:'´',BracketLeft:'Ü',BracketRight:'+',Semicolon:'Ö',Quote:'Ä',Backslash:'#',Backquote:'^',IntlBackslash:'<',Slash:'-',Comma:',',Period:'.',Escape:'Esc',Backspace:'⌫',Enter:'⏎',Space:'Leertaste',ShiftLeft:'⇧',ShiftRight:'⇧',ControlLeft:'Strg',ControlRight:'Strg',AltLeft:'Alt',AltRight:'AltGr',MetaLeft:'⊞',CapsLock:'⇪',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',NumpadAdd:'N+',NumpadSubtract:'N-',NumpadMultiply:'N*',NumpadDivide:'N/',NumpadEnter:'N⏎',NumpadDecimal:'N,'};
 const lbl=c=>c?(LB[c]||c.replace(/^(Key|Digit)/,'').replace('Numpad','N')):'–';
-const badge=p=>{const k=p.a.filter(a=>a.y==='k').map(a=>lbl(a.k)).join(p.m==='seq'?'›':'+'),s=p.a.filter(a=>a.y==='s').length;return(s?'🔊'+(s>1?s:''):'')+(k?' ⌨ '+k:'')+(p.a.length>1?(p.m==='seq'?' ⇢':' ⇉'):'')};
+const badge=p=>{const k=p.a.filter(a=>a.y==='k').map(a=>lbl(a.k)+(a.hm==='hold'?'↧':a.hm==='tog'?'⇅':'')).join(p.m==='seq'?'›':'+'),s=p.a.filter(a=>a.y==='s').length;return(s?'🔊'+(s>1?s:''):'')+(k?' ⌨ '+k:'')+(p.a.length>1?(p.m==='seq'?' ⇢':' ⇉'):'')};
 function render(){
   const v=view();document.documentElement.dataset.theme=v.theme;document.documentElement.style.setProperty('--glow',v.glow);document.documentElement.style.setProperty('--ps',(S.size||100)+'px');
   $('#theme').value=v.theme;$('#glow').value=v.glow;
@@ -11,9 +11,13 @@ function render(){
   $('#grid').innerHTML=cat().rows.map((r,ri)=>`<div class="row">${r.map(p=>`<button class="pad ${cnt[p.id]>0?'on':''}" data-id="${p.id}" ${p.c?`style="--g:${p.c}"`:''}><b>${esc(p.n)}</b><i>${badge(p)}</i></button>`).join('')}${edit?`<button class="pad add" data-ar="${ri}">+ Button</button>`:''}</div>`).join('')+(edit?'<button class="add" id="addRow" style="padding:14px">+ Reihe</button>':'');
   document.body.classList.toggle('edit',edit);
 }
+const ptr=new Map();   // welcher Finger/Mauszeiger hält welchen Button
 $('#grid').addEventListener('pointerdown',e=>{
   const b=e.target.closest('.pad');if(!b||edit||b.dataset.ar)return;
-  const p=allPads().find(x=>x.id===b.dataset.id);if(p)trigger(p)});
+  const p=allPads().find(x=>x.id===b.dataset.id);if(p){ptr.set(e.pointerId,p.id);trigger(p)}});
+const up=e=>{const id=ptr.get(e.pointerId);if(id){ptr.delete(e.pointerId);untrigger({id})}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('#grid').addEventListener('contextmenu',e=>{if(!edit)e.preventDefault()});   // langes Drücken am Handy soll kein Menü öffnen
 $('#grid').addEventListener('click',e=>{
   const t=e.target;
   if(t.id==='addRow'){cat().rows.push([]);save();render();return}

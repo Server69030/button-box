@@ -3,7 +3,7 @@
 # Start: python soundboard_bridge.py [banana|potato|basic]
 import asyncio, json, math, re, sys
 import websockets
-BRIDGE_VERSION = '2026-12-12-c'
+BRIDGE_VERSION = '2026-12-13-a'
 print('Soundboard-Bridge', BRIDGE_VERSION)
 from pynput.keyboard import Controller, Key
 
@@ -45,6 +45,24 @@ async def press(code, ch, hold):
     kb.press(k)
     await asyncio.sleep(hold / 1000)
     kb.release(k)
+
+# Gehaltene Tasten (Button gedrückt halten / umschalten): Taste -> (pynput-Taste, Verbindung)
+held = {}
+
+def key_down(ws, code, ch):
+    k = resolve(code, ch)
+    if k is None or code in held: return
+    held[code] = (k, ws)
+    kb.press(k)
+
+def key_up(code):
+    h = held.pop(code, None)
+    if h: kb.release(h[0])
+
+def release_all(ws=None):
+    """Alle gehaltenen Tasten loslassen (ws=None: wirklich alle, sonst nur die einer Verbindung)."""
+    for code in [c for c, (k, w) in held.items() if ws is None or w is ws]:
+        key_up(code)
 
 midi = None
 def send_note(n, on):
@@ -262,10 +280,14 @@ async def handler(ws):
         async for raw in ws:
             m = json.loads(raw); t = m.get('t')
             if t == 'key': asyncio.create_task(press(m['code'], m.get('k', ''), m.get('hold', 60)))
+            elif t == 'kd': key_down(ws, m['code'], m.get('k', ''))
+            elif t == 'ku': key_up(m['code'])
+            elif t == 'ka': release_all()
             elif t == 'note': send_note(m['n'], m['on'])
             elif t == 'set' and apply(m.get('p'), m.get('v')):
                 websockets.broadcast(clients - {ws}, json.dumps({'t': 'set', 'p': m['p'], 'v': m['v']}))
     finally:
+        release_all(ws)          # bricht die Verbindung ab, bleibt keine Taste haengen
         clients.discard(ws)
 
 async def poll():
@@ -285,4 +307,7 @@ async def main():
         print('Bridge laeuft auf ws://localhost:8765 - erlaubt:', ORIGINS)
         await asyncio.Future()
 
-asyncio.run(main())
+try:
+    asyncio.run(main())
+finally:
+    release_all()
