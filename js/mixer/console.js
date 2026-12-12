@@ -9,7 +9,7 @@ const VERS={
   potato:{title:'VOICEMEETER POTATO', cls:'skin-vm potato',hw:5,virt:3,nA:5,nB:3},
   custom:{title:'SOUNDBOARD MIX · CUSTOM',cls:'skin-hw custom',hw:5,virt:3,nA:5,nB:3}
 };
-let ver='custom';
+let ver='custom',DET=null;   // DET = laufende Voicemeeter-Version laut Bridge
 const SBC={k:'sb',n:'SOUNDBOARD',t:'tSb'};
 const dB=v=>v.toFixed(1)+' dB',n1=v=>v.toFixed(1);
 const KS={
@@ -67,7 +67,7 @@ function layout(V){
 }
 
 /* ---- Kanalzüge ---- */
-function strip(c,V){
+function strip(c,V,C){
   const e=document.createElement('section');e.className='ch '+c.t;const h=head(c);e.append(h);
   const pk=h.querySelector('.pk'),size=V.cls.includes('skin-vm')?36:42;
   if(c.t==='tSb'){
@@ -78,8 +78,8 @@ function strip(c,V){
     if(ks.length){const g=div('kg');ks.forEach(x=>g.append(knobBox(c,KS[x],size)));e.append(g)}
     const f=div('bt');f.append(toggle(c,'MONO','mono','mono'),toggle(c,'SOLO','solo','solo'),toggle(c,'MUTE','mute','mute'));e.append(f);
     const r=div('rts');
-    for(let i=1;i<=V.nA;i++)r.append(toggle(c,'A'+i,'A'+i,'rtA'));
-    for(let i=1;i<=V.nB;i++)r.append(toggle(c,'B'+i,'B'+i,'rtB'));
+    for(let i=1;i<=C.nA;i++)r.append(toggle(c,'A'+i,'A'+i,'rtA'));
+    for(let i=1;i<=C.nB;i++)r.append(toggle(c,'B'+i,'B'+i,'rtB'));
     e.append(r);
   }
   e.append(fader(c,pk));return e;
@@ -94,14 +94,20 @@ function build(v){
   ver=VERS[v]?v:'custom';const V=VERS[ver];
   Object.keys(UI).forEach(k=>delete UI[k]);Object.keys(METER).forEach(k=>delete METER[k]);METERS.length=0;
   $('#desk').className='desk '+V.cls;$('#vtitle').textContent=V.title;$('#ver').value=ver;
-  const {st,bs}=layout(V),panel=$('#panel');panel.innerHTML='';
-  panel.append(...st.map(c=>strip(c,V)),div('dvd'),...bs.map(busStrip));
+  const C=(ver==='custom'&&DET&&VERS[DET])?VERS[DET]:V;   // Custom richtet sich nach der laufenden Voicemeeter-Version
+  const {st,bs}=layout(C),panel=$('#panel');panel.innerHTML='';
+  panel.append(...st.map(c=>strip(c,V,C)),div('dvd'),...bs.map(busStrip));
   const mb=$('#mbridge');mb.innerHTML='';   // Pegelleiste mit allen Ausgängen (nur Custom)
   if(ver==='custom')[SBC,...bs].forEach(c=>{const d=div('mb',`<small>${c.n}</small>`);d.append(meter(c.k,null,true).el);mb.append(d)});
   Object.entries(VAL).forEach(([p,x])=>UI[p]?.(x));
 }
 $('#ver').onchange=e=>{localStorage.sbxVer=e.target.value;build(e.target.value)};
-function onKind(k){if(!localStorage.sbxVer&&VERS[k])build(k)}     // Bridge meldet die laufende Voicemeeter-Version
+function onKind(k){     // Bridge meldet die laufende Voicemeeter-Version
+  if(!VERS[k])return;DET=k;
+  if(!localStorage.sbxVer)build(k);
+  else if(ver==='custom')build('custom');
+  else if(ver!==k)hint(`Voicemeeter läuft als ${VERS[k].title}. Du hast ${VERS[ver].title} gewählt – Regler, die es dort nicht gibt, wirken nicht.`);
+}
 build(localStorage.sbxVer||'custom');
 
 /* Pegel von Bridge/Soundboard anzeigen */

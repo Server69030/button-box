@@ -51,6 +51,8 @@ Verbinden nach dem Zugriff auf das lokale Netzwerk: Zulassen.
 Oben in der Mixer-Seite wählbar: Voicemeeter (3 Eingänge, A1/B1), Banana (5 Eingänge, A1-A3, B1-B2),
 Potato (8 Eingänge, A1-A5, B1-B3) und Custom (Potato-Umfang im Hardware-Pult-Design).
 Läuft die Bridge, wird die installierte Voicemeeter-Version automatisch gewählt.
+Custom richtet sich in der Anzahl der Eingänge/Ausgänge nach der laufenden Voicemeeter-Version.
+Voicemeeter ist immer maßgeblich: Die Regler zeigen, was Voicemeeter gerade hat.
 Nicht jede Version unterstützt jeden Regler; die Bridge überspringt, was Voicemeeter nicht kennt.
 
 ## Controller und Mixer

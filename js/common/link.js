@@ -7,7 +7,7 @@ const bcl=new BroadcastChannel('sbx');
 const link={bridge:null,room:null,last:{},pend:{}};
 const chip=(sel,t,c)=>{const e=$(sel);e.textContent=t;e.className='chip '+(c||'')};
 const hint=t=>$('#hint').textContent=t||'';
-const apply=(p,v)=>{VAL[p]=+v;UI[p]?.(+v)};
+const apply=(p,v)=>{if(Date.now()-(link.last[p]||0)<200)return;VAL[p]=+v;UI[p]?.(+v)};   // eigene Bewegung nicht überschreiben
 
 /* Senden: Raum hat Vorrang (der PC-Host leitet weiter), sonst Bridge bzw. Tab des Soundboards */
 link.send=(p,v)=>{VAL[p]=+v;
@@ -32,7 +32,7 @@ function bconn(){
   try{ws=new WebSocket(WSU)}catch{hint('Ungültige Bridge-Adresse');return}
   link.bridge=ws;
   ws.onopen=()=>{ok=true;chip('#stB','Bridge ●','ok');hint('')};
-  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='set')apply(m.p,m.v);if(m.t==='lv')lv(m);if(m.t==='kind')window.onKind?.(m.v)};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='set')apply(m.p,m.v);if(m.t==='lv')lv(m);if(m.t==='kind')window.onKind?.(m.v);if(m.t==='sets')Object.entries(m.d).forEach(([p,v])=>apply(p,v))};
   ws.onclose=async()=>{
     if(link.bridge!==ws)return;chip('#stB','Bridge ○');
     const st=await perm();
@@ -56,7 +56,7 @@ function joinRoom(code){
     cn.on('error',e=>{clearTimeout(to);fail(peerErr(e))});
     cn.on('open',()=>{clearTimeout(to);done=true;localStorage.sbxRoom=code;chip('#stR','Raum '+code+' ●','ok');
       document.querySelectorAll('.top a').forEach(a=>a.href=a.getAttribute('href').split('?')[0]+'?room='+code);hint('')});
-    cn.on('data',m=>{if(m.t==='m')apply(m.p,m.v);if(m.t==='lv')lv(m);if(m.t==='s')window.onLayout?.(m.d);if(m.t==='l')window.onLit?.(m.id,m.on)});
+    cn.on('data',m=>{if(m.t==='m')apply(m.p,m.v);if(m.t==='ms')Object.entries(m.d).forEach(([p,v])=>apply(p,v));if(m.t==='kind')window.onKind?.(m.v);if(m.t==='lv')lv(m);if(m.t==='s')window.onLayout?.(m.d);if(m.t==='l')window.onLit?.(m.id,m.on)});
     cn.on('close',()=>chip('#stR','Raum ○'));
   });
 }

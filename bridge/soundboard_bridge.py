@@ -73,32 +73,67 @@ except Exception as e:
 BOOLS = {'mute', 'solo', 'mono', 'A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'B2', 'B3'}
 STRIP_P = BOOLS | {'gain', 'pan_x', 'pan_y', 'comp', 'gate', 'denoiser', 'eqgain1', 'eqgain2', 'eqgain3'}
 BUS_P = {'gain', 'mute', 'mono'}
+RAW = {'gain': 'Gain', 'mute': 'Mute', 'solo': 'Solo', 'mono': 'Mono', 'pan_x': 'Pan_x', 'pan_y': 'Pan_y', 'comp': 'Comp',
+       'gate': 'Gate', 'denoiser': 'Denoiser', 'eqgain1': 'EQGain1', 'eqgain2': 'EQGain2', 'eqgain3': 'EQGain3'}
 PRM = re.compile(r'^([sb])(\d)\.(\w+)$')
-last = {}
+last = {}      # zuletzt bekannte Voicemeeter-Werte
 fails = {}
+timers = {}
 
-def getv(obj, prop):
-    v = getattr(obj, prop)
-    return v.knob if hasattr(v, 'knob') else v      # Potato: comp/gate sind Objekte mit .knob
+def rawname(k, i, prop):
+    return '%s[%d].%s' % ('Strip' if k == 's' else 'Bus', i, RAW.get(prop, prop))
 
-def setv(obj, prop, v):
-    try: setattr(obj, prop, v)
-    except Exception: getattr(obj, prop).knob = v
+def getv(k, i, prop):
+    try:
+        return vm.get(rawname(k, i, prop))                 # Remote-API-Name, gilt für alle Strips (auch virtuelle)
+    except Exception:
+        obj = (vm.strip if k == 's' else vm.bus)[i]
+        v = getattr(obj, prop)
+        return v.knob if hasattr(v, 'knob') else v
+
+def setv(k, i, prop, v):
+    try:
+        vm.set(rawname(k, i, prop), v)
+    except Exception:
+        obj = (vm.strip if k == 's' else vm.bus)[i]
+        try: setattr(obj, prop, v)
+        except Exception: getattr(obj, prop).knob = v
 
 def norm(prop, v):
-    return int(bool(v)) if prop in BOOLS else round(float(v), 2)
+    return int(bool(float(v))) if prop in BOOLS else round(float(v), 2)
+
+def parse(p):
+    m = PRM.match(p or '')
+    if not m: return None
+    k, i, prop = m.group(1), int(m.group(2)), m.group(3)
+    return (k, i, prop) if prop in (STRIP_P if k == 's' else BUS_P) else None
 
 def apply(p, v):
-    m = PRM.match(p or '')
-    if not m or not vm: return False
-    k, i, prop = m.group(1), int(m.group(2)), m.group(3)
-    if prop not in (STRIP_P if k == 's' else BUS_P): return False
+    t = parse(p)
+    if not t or not vm: return False
+    k, i, prop = t
     try:
-        setv((vm.strip if k == 's' else vm.bus)[i], prop, bool(v) if prop in BOOLS else float(v))
+        setv(k, i, prop, (1 if float(v) else 0) if prop in BOOLS else float(v))
         last[p] = norm(prop, v)
+        schedule_verify(p)
         return True
     except Exception as e:
         print('Parameter nicht gesetzt:', p, e); return False
+
+def schedule_verify(p):
+    """Kurz nach der letzten Änderung den echten Wert aus Voicemeeter lesen und an ALLE melden."""
+    h = timers.pop(p, None)
+    if h: h.cancel()
+    timers[p] = asyncio.get_running_loop().call_later(0.3, verify, p)
+
+def verify(p):
+    timers.pop(p, None)
+    t = parse(p)
+    if not t or not vm: return
+    try: v = norm(t[2], getv(*t))
+    except Exception: return
+    last[p] = v
+    websockets.broadcast(clients, json.dumps({'t': 'set', 'p': p, 'v': v}))
 
 def read_all():
     out = {}
@@ -106,9 +141,17 @@ def read_all():
         for i in range(min(len(objs), 8)):
             for prop in props:
                 if fails.get((k, prop), 0) > 3: continue      # von dieser Version nicht unterstützt
-                try: out['%s%d.%s' % (k, i, prop)] = norm(prop, getv(objs[i], prop))
+                try: out['%s%d.%s' % (k, i, prop)] = norm(prop, getv(k, i, prop))
                 except Exception: fails[(k, prop)] = fails.get((k, prop), 0) + 1
     return out
+
+def sync(full=False):
+    changed = {}
+    for p, v in read_all().items():
+        if full or last.get(p) != v: changed[p] = v
+        last[p] = v
+    if changed and clients:
+        websockets.broadcast(clients, json.dumps({'t': 'sets', 'd': changed}))
 
 def levels():
     s, b = [], []
@@ -125,8 +168,9 @@ async def handler(ws):
     clients.add(ws)
     try:
         if VMKIND: await ws.send(json.dumps({'t': 'kind', 'v': VMKIND}))
-        for p, v in list(last.items()):
-            await ws.send(json.dumps({'t': 'set', 'p': p, 'v': v}))
+        if vm:
+            if last: await ws.send(json.dumps({'t': 'sets', 'd': dict(last)}))
+            else: sync()
         async for raw in ws:
             m = json.loads(raw); t = m.get('t')
             if t == 'key': asyncio.create_task(press(m['code'], m.get('k', ''), m.get('hold', 60)))
@@ -143,11 +187,9 @@ async def poll():
         n += 1
         if not vm or not clients: continue
         websockets.broadcast(clients, json.dumps(levels()))
-        if n % 3 == 0:
-            for p, v in read_all().items():
-                if last.get(p) != v:
-                    last[p] = v
-                    websockets.broadcast(clients, json.dumps({'t': 'set', 'p': p, 'v': v}))
+        try: dirty = bool(vm.pdirty)                  # Voicemeeter meldet, dass sich Werte geändert haben
+        except Exception: dirty = n % 3 == 0
+        if dirty or n % 30 == 0: sync(full=(n % 30 == 0))
 
 async def main():
     asyncio.create_task(poll())

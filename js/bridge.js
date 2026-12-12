@@ -1,5 +1,6 @@
 /* Verbindung zur PC-Bridge (Tasten, MIDI, Voicemeeter) */
-const MS={};   // zuletzt bekannte Mixer-Werte, z. B. 's0.gain' -> -6.5
+const MS={};let KIND=null;   // KIND = laufende Voicemeeter-Version laut Bridge
+//   // zuletzt bekannte Mixer-Werte, z. B. 's0.gain' -> -6.5
 const brs=m=>{if(br&&br.readyState===1)br.send(JSON.stringify(m))};
 const brSt=(t,ok)=>{$('#wss').textContent=t;$('#brd').textContent=ok?'●':'○';$('#brd').style.color=ok?'#3c3':''};
 let brTimer=null,brWant=false;
@@ -13,6 +14,8 @@ function brConnect(){
   ws.onopen=()=>{ok=true;brSt('✔ verbunden',true)};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='set'){MS[m.p]=m.v;if(host)bc({t:'m',p:m.p,v:m.v})}
+    if(m.t==='sets'){Object.assign(MS,m.d);if(host)bc({t:'ms',d:m.d})}
+    if(m.t==='kind'){KIND=m.v;if(host)bc(m)}
     if(m.t==='lv'&&host)bc(m)};
   ws.onclose=async()=>{
     if(br!==ws)return;
