@@ -6,7 +6,7 @@ const count=()=>{const e=$('#cn');if(e)e.textContent=conns.filter(c=>c.open).len
 function relay(m,from){   // Mixer-Änderung eines Gasts: ausführen und an die anderen weitergeben
   MS[m.p]=m.v;
   if(m.p.startsWith('sb.'))setSb(m.p,m.v,'room');else brs({t:'set',p:m.p,v:m.v});
-  conns.forEach(c=>c!==from&&c.open&&c.ok&&c.send({t:'m',p:m.p,v:m.v}));
+  conns.forEach(c=>c!==from&&c.open&&c.ok&&mixPanel(c)&&c.send({t:'m',p:m.p,v:m.v}));
 }
 $('#roomBtn').onclick=()=>{if(MOB&&!guest)$('#mobile').style.display='flex';else{devUI();$('#room').showModal()}};
 $('#rcl').onclick=()=>$('#room').close();
@@ -22,6 +22,7 @@ function startHost(c){
     cn.on('data',m=>{if(m.t==='hi')return identify(cn,m);if(!allowed(cn,m))return;   // alles andere nur mit Recht für diese Seite
       if(m.t==='p'){const x=everyPad().find(y=>y.id===m.id);if(x){(cn.hd=cn.hd||new Set()).add(x.id);runPad(x,true)}}
       if(m.t==='pu'){cn.hd?.delete(m.id);releasePad(m.id)}
+      if(m.t==='spc')spotifyCmd(m,cn);
       if(m.t==='m')relay(m,cn);if(m.t==='x')stopAll()})});
   pr.on('disconnected',()=>{try{pr.reconnect()}catch{}});
   devUI();

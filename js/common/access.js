@@ -1,8 +1,8 @@
 /* Geräte-Rechte (Gast-Seite): Kennung dieses Geräts, Anmeldung beim Raum, Sperrbildschirm.
    Welche Panels ein Gerät benutzen darf, entscheidet der PC (Host) – siehe js/perm.js. */
-const PANELS={sb:'Soundboard',mx:'Mixer',ct:'Controller',sp:'Sampler'};
-const PFILE={sb:'index.html',mx:'mixer.html',ct:'controller.html',sp:'sampler.html'};
-const PANEL={'':'sb','index.html':'sb','mixer.html':'mx','controller.html':'ct','sampler.html':'sp'}[location.pathname.split('/').pop()]||'sb';
+const PANELS={sb:'Soundboard',mx:'Mixer',ct:'Controller',sp:'Sampler',mu:'Spotify'};
+const PFILE={sb:'index.html',mx:'mixer.html',ct:'controller.html',sp:'sampler.html',mu:'spotify.html'};
+const PANEL={'':'sb','index.html':'sb','mixer.html':'mx','controller.html':'ct','sampler.html':'sp','spotify.html':'mu'}[location.pathname.split('/').pop()]||'sb';
 const DEV_ID=(()=>{try{let d=localStorage.sbxDev;if(!d){d='d'+Math.random().toString(36).slice(2,10);localStorage.sbxDev=d}return d}catch{return'd'+Math.random().toString(36).slice(2,10)}})();
 const devName=()=>{
   const u=navigator.userAgent,n=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows|Macintosh|Linux/.test(u)?'PC':'Gerät';
@@ -16,7 +16,7 @@ function patchLinks(code){document.querySelectorAll('.top a').forEach(a=>{a.href
 function applyPerm(p,code){
   const hide=(sel,k)=>document.querySelectorAll(sel).forEach(e=>e.style.display=p[k]?'':'none');
   hide('#mixBtn,a[href^="mixer.html"]','mx');hide('#ctlBtn,a[href^="controller.html"]','ct');
-  hide('#spBtn,a[href^="sampler.html"]','sp');hide('a[href^="index.html"]','sb');
+  hide('#spBtn,a[href^="sampler.html"]','sp');hide('#muBtn,a[href^="spotify.html"]','mu');hide('a[href^="index.html"]','sb');
   let o=document.getElementById('lock');
   if(p[PANEL]){o?.remove();return}
   if(!o){o=document.createElement('div');o.id='lock';

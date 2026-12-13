@@ -21,6 +21,10 @@ js/common/link.js              Verbindung der Geräte-Seiten zu Bridge / Raum / 
 js/common/peer.js              PeerJS-Einstellungen und Fehlertexte
 js/common/access.js            Geräte-Rechte, Gast-Seite (Kennung, Anmeldung, Sperrbildschirm)
 js/perm.js                     Geräte-Rechte, Host-Seite (Liste, Prüfung der Befehle)
+js/spotify/auth.js             Spotify-Login (PKCE)
+js/spotify/engine.js           Spotify-Motor am PC (fragt ab, führt Befehle aus)
+js/spotify/player.js           Spotify-Seite (Anzeige, Steuerung, Lyrics)
+spotify.html, css/spotify.css  Spotify-Seite
 js/mixer/console.js            Aufbau des Pults
 js/controller/controller.js    Controller
 js/sampler/engine.js, ui.js    Sampler (Audio, Effekte, Speicher / Oberfläche)
@@ -107,3 +111,37 @@ Gerät 2 „Memes“ und „Allgemein“.
 - Jede Kategorie hat eine feste, unsichtbare ID: Umbenennen ändert die Rechte nicht.
 - „Stopp“ stoppt immer alles, auch Sounds aus Kategorien, die das Gerät nicht sehen darf.
 - Das Loslassen eines gehaltenen Buttons geht immer durch, damit keine Taste hängen bleibt.
+
+## Spotify (Cover, Lyrics, Weiter, Zurück, Pause)
+
+Die Seite **Spotify** zeigt den laufenden Titel mit Cover, Fortschritt und mitlaufenden Lyrics und steuert Spotify:
+Pause/Play, Weiter, Zurück, Zufall, Wiederholen, Lautstärke, Springen im Titel (auch per Antippen einer Lyrics-Zeile).
+Sie läuft am PC und auf Handy/iPad im Raum. Spotify selbst wird **nur vom Soundboard am PC** angesprochen
+(das Soundboard muss dort offen sein). Handys schicken nur Befehle an den PC und melden sich nie bei Spotify an.
+
+### Einrichtung (einmal, am PC)
+
+1. Auf https://developer.spotify.com/dashboard mit einem **Premium**-Konto anmelden, **Create app**.
+2. Bei **Redirect URI** die Adresse eintragen, die auf der Spotify-Seite unter „Spotify verbinden“ steht
+   (z. B. `https://dein-name.github.io/soundboard/spotify.html`). Sie muss `https://` sein oder eine Loopback-Adresse
+   wie `http://127.0.0.1:8000/spotify.html`. **`localhost` lehnt Spotify ab.**
+3. Bei „Which API/SDKs…“ **Web API** ankreuzen, speichern.
+4. Die **Client ID** auf der Spotify-Seite einfügen und auf „Mit Spotify verbinden“ klicken.
+
+### Regeln von Spotify (Stand Dezember 2026), die du kennen solltest
+
+- Der **Besitzer der Spotify-App braucht Premium**, sonst lehnt Spotify alle Anfragen ab. Zum Steuern braucht auch das gesteuerte Konto Premium.
+- Apps im Entwicklermodus (jetzt „Personal Tier“) dürfen höchstens 5 Nutzer anmelden. Du brauchst nur dich selbst.
+- Der Login gilt **6 Monate**, danach einmal neu verbinden. Die Seite warnt 14 Tage vorher.
+- Spotify begrenzt Anfragen von solchen Apps mit einem **Kontingent**, das nicht genau genannt wird, und sperrt bei Überschreiten
+  für einige Zeit (Fehler 429). Deshalb fragt das Soundboard nur ab, **solange eine Spotify-Seite offen ist**, selten (alle 1,5–10 s,
+  kurz vor Titelende gezielt), und rechnet den Fortschritt selbst weiter. Reglerbewegungen werden zusammengefasst, und es gibt eine
+  Obergrenze von 20 Befehlen pro 10 Sekunden. Bei einer Sperre zeigt die Seite die Wartezeit an und fragt nicht weiter.
+- Spotify liefert **keine Lyrics**. Sie kommen vom kostenlosen Dienst LRCLIB (https://lrclib.net) und sind nicht für jeden Titel vorhanden.
+  Fällt der Dienst aus, funktioniert der Player trotzdem.
+- Die Tokens liegen nur im Browser am PC und werden nie an andere Geräte geschickt.
+
+### Rechte
+
+Spotify ist ein eigenes Panel in „Rechte der Geräte“. Geräte, die bisher alles durften, bekommen es automatisch;
+bewusst eingeschränkte Geräte nicht. Neue Geräte: nach der Einstellung „Neue Geräte dürfen“.

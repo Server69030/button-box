@@ -13,7 +13,8 @@ ensureIds();
 let R=null,D=0,C=0,edit=false,host=null,guest=null,conns=[],ed=null,edFiles={},tgt=0,gen=0,br=null;
 const view=()=>R||S,cur=()=>view().decks[Math.min(D,view().decks.length-1)],cat=()=>cur().cats[Math.min(C,cur().cats.length-1)];
 const save=()=>{ensureIds();localStorage.sbx=JSON.stringify(S);if(host&&typeof sendLayouts==='function')sendLayouts();if(typeof bcl!=='undefined')bcl.postMessage({t:'layout',d:S})};
-const bc=m=>conns.forEach(c=>c.open&&c.ok&&c.send(m));   // nur an Geräte mit Rechten für ihre Seite
+const mixPanel=c=>c.panel==='sb'||c.panel==='mx'||c.panel==='ct';   // nur diese Seiten brauchen Pegel, Lautstärken und Layout
+const bc=m=>conns.forEach(c=>c.open&&c.ok&&mixPanel(c)&&c.send(m));   // nur an Geräte mit Rechten für ihre Seite
 const allPads=()=>cur().cats.flatMap(c=>c.rows.flat());
 const everyPad=()=>S.decks.flatMap(d=>d.cats.flatMap(c=>c.rows.flat()));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

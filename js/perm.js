@@ -1,7 +1,12 @@
 /* Geräte-Rechte (Host am PC): welches Gerät darf welches Panel benutzen */
-const SCOPE={sb:['p','pu','x'],ct:['p','pu','m','x'],mx:['m'],sp:[]};   // Nachrichten, die ein Panel überhaupt senden darf
+const SCOPE={sb:['p','pu','x'],ct:['p','pu','m','x'],mx:['m'],sp:[],mu:['spc']};   // Nachrichten, die ein Panel überhaupt senden darf
 let PERM=null;try{PERM=JSON.parse(localStorage.sbxPerm)}catch{}
 PERM=PERM||{};PERM.def=PERM.def||{sb:1,mx:1,ct:1,sp:1};PERM.dev=PERM.dev||{};
+/* Panels, die es beim letzten Speichern noch nicht gab (z. B. Spotify): Neue Geräte bekommen den Standard.
+   Bestehende Geräte bekommen das neue Panel nur, wenn sie bisher alles durften; wer bewusst eingeschränkt wurde, bleibt eingeschränkt. */
+for(const d of Object.values(PERM.dev)){if(!d.p)continue;const full=Object.values(d.p).every(Boolean);
+  for(const k of Object.keys(PANELS))if(d.p[k]===undefined)d.p[k]=full?1:0}
+for(const k of Object.keys(PANELS))if(PERM.def[k]===undefined)PERM.def[k]=1;
 const savePerm=()=>{try{localStorage.sbxPerm=JSON.stringify(PERM)}catch{}};
 
 /* Kategorien: d.cats = null (alle) oder {kategorieId:1, …} (nur diese). Gilt für Soundboard und Controller. */
@@ -28,7 +33,8 @@ function sendAccess(cn){
   const d=PERM.dev[cn.dev],was=cn.ok;cn.ok=!!(d&&d.p[cn.panel]);
   if(!d||!cn.open)return;
   cn.send({t:'perm',p:d.p});
-  if(cn.ok&&!was){sendLayout(cn);if(cn.panel!=='sp'){if(KIND)cn.send({t:'kind',v:KIND});Object.entries(MS).forEach(([k,v])=>cn.send({t:'m',p:k,v}))}}
+  if(cn.ok&&!was&&cn.panel==='mu'&&typeof spSend==='function'){spSend(cn);spSoon(300)}
+  if(cn.ok&&!was){sendLayout(cn);if(cn.panel!=='sp'&&cn.panel!=='mu'){if(KIND)cn.send({t:'kind',v:KIND});Object.entries(MS).forEach(([k,v])=>cn.send({t:'m',p:k,v}))}}
   if(!cn.ok&&was){cn.hd?.forEach(releasePad);cn.hd=null}          // Rechte entzogen: gehaltene Tasten loslassen
 }
 

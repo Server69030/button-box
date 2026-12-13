@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soundboard · Spotify</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/spotify.css">
+</head>
+<body>
+<nav class="top">
+  <a href="index.html" id="back">← Soundboard</a>
+  <a href="mixer.html">Mixer</a><a href="controller.html">Controller</a><a href="sampler.html">Sampler</a><a href="spotify.html">Spotify</a>
+  <span class="logo">SPOTIFY</span>
+  <span class="chip" id="stB" hidden>Bridge ○</span><button id="bB" hidden>Bridge</button>
+  <span class="chip" id="stR">Raum ○</span><input id="rc" maxlength="7" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Raumcode"><button id="rB">Beitreten</button>
+  <div id="hint"></div>
+</nav>
+
+<main class="sp">
+  <div id="msg" hidden></div>
+
+  <section id="card">
+    <div class="cov"><img id="cover" alt="" referrerpolicy="no-referrer" hidden><div id="nocov">♪</div></div>
+    <div class="meta"><b id="title">–</b><span id="artist"></span><small id="album"></small></div>
+    <div class="seek"><small id="t0">0:00</small><input type="range" id="seek" min="0" max="1000" value="0" disabled><small id="t1">0:00</small></div>
+    <div class="ctl">
+      <button id="shuf" title="Zufallswiedergabe">⇄</button><button id="prev" title="Zurück">⏮</button>
+      <button id="pp" class="big" title="Wiedergabe / Pause">▶</button>
+      <button id="next" title="Weiter">⏭</button><button id="rep" title="Wiederholen">↻</button>
+    </div>
+    <div class="vol"><span>🔈</span><input type="range" id="vol" min="0" max="100" value="50"><small id="dev"></small><button id="gear" class="pc" title="Verbindung zu Spotify" hidden>⚙</button></div>
+  </section>
+
+  <section id="lyr">
+    <div class="lh"><b>Lyrics</b><small id="lsrc"></small></div>
+    <div id="lines"></div>
+  </section>
+
+  <section id="conn" class="pc" hidden>
+    <h3>Spotify verbinden</h3>
+    <ol>
+      <li>Auf <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> mit einem <b>Premium</b>-Konto anmelden und <b>Create app</b> wählen (Name und Beschreibung sind egal).</li>
+      <li>Bei <b>Redirect URI</b> genau diese Adresse eintragen: <code id="redir"></code> <button id="copyRedir">Kopieren</button></li>
+      <li>Bei „Which API/SDKs are you planning to use?“ <b>Web API</b> ankreuzen und speichern.</li>
+      <li>Die <b>Client ID</b> der App hier einfügen: <input id="cid" placeholder="32 Zeichen" spellcheck="false" autocomplete="off"></li>
+    </ol>
+    <div class="row"><button id="login" class="go">Mit Spotify verbinden</button><button id="logout">Trennen</button><small id="cstat"></small></div>
+    <div id="cwarn"></div>
+    <details><summary>Wichtig zu den Spotify-Regeln (2026)</summary>
+      <ul>
+        <li>Der <b>Besitzer der Spotify-App braucht Premium</b>, sonst lehnt Spotify alle Anfragen ab. Zum Steuern der Wiedergabe braucht auch das gesteuerte Konto Premium.</li>
+        <li>Neue Apps (Personal Tier / Entwicklermodus) dürfen höchstens 5 Nutzer anmelden. Du brauchst nur dich selbst; die anderen Geräte steuern über das Soundboard und melden sich nie bei Spotify an.</li>
+        <li>Der Login gilt <b>6 Monate</b>, danach muss hier einmal neu verbunden werden.</li>
+        <li>Spotify begrenzt Anfragen von Apps im Entwicklermodus mit einem Kontingent und sperrt bei Überschreiten für einige Zeit. Deshalb wird nur abgefragt, solange diese Seite offen ist.</li>
+        <li>Die Redirect URI muss <b>https://</b> sein oder eine Loopback-Adresse wie <b>http://127.0.0.1:8000/spotify.html</b>. <b>localhost</b> lehnt Spotify ab.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/common/peer.js"></script>
+<script src="js/common/access.js"></script>
+<script src="js/common/controls.js"></script>
+<script src="js/spotify/auth.js"></script>
+<script>window.noBridge=true</script>
+<script src="js/common/link.js"></script>
+<script src="js/spotify/player.js"></script>
+</body>
+</html>

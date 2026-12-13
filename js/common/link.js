@@ -22,6 +22,7 @@ link.send=(p,v)=>{VAL[p]=+v;
 /* Buttons des Soundboards auslösen / alles stoppen (Controller-Seiten) */
 link.play=id=>{if(link.room&&link.room.open)link.room.send({t:'p',id});else bcl.postMessage({t:'play',id})};
 link.release=id=>{if(link.room&&link.room.open)link.room.send({t:'pu',id});else bcl.postMessage({t:'release',id})};
+link.cmd=m=>{if(link.room&&link.room.open)link.room.send(m);else bcl.postMessage(m)};   // z. B. Spotify-Befehle
 link.stop=()=>{if(link.room&&link.room.open)link.room.send({t:'x'});else bcl.postMessage({t:'stop'})};
 
 /* Bridge (nur am PC) */
@@ -57,17 +58,17 @@ function joinRoom(code){
     cn.on('error',e=>{clearTimeout(to);fail(peerErr(e))});
     cn.on('open',()=>{clearTimeout(to);done=true;cn.send(HELLO());localStorage.sbxRoom=code;chip('#stR','Raum '+code+' ●','ok');
       document.querySelectorAll('.top a').forEach(a=>a.href=a.getAttribute('href').split('?')[0]+'?room='+code);hint('')});
-    cn.on('data',m=>{if(m.t==='perm')applyPerm(m.p,code);if(m.t==='m')apply(m.p,m.v);if(m.t==='ms')Object.entries(m.d).forEach(([p,v])=>apply(p,v));if(m.t==='kind')window.onKind?.(m.v);if(m.t==='lv')lv(m);if(m.t==='s')window.onLayout?.(m.d);if(m.t==='l')window.onLit?.(m.id,m.on)});
+    cn.on('data',m=>{if(m.t==='perm')applyPerm(m.p,code);if(m.t==='m')apply(m.p,m.v);if(m.t==='ms')Object.entries(m.d).forEach(([p,v])=>apply(p,v));if(m.t==='kind')window.onKind?.(m.v);if(m.t==='lv')lv(m);if(m.t==='s')window.onLayout?.(m.d);if(m.t==='l')window.onLit?.(m.id,m.on);window.onMsg?.(m)});
     cn.on('close',()=>chip('#stR','Raum ○'));
   });
 }
 $('#rB').onclick=()=>joinRoom($('#rc').value);
 
 /* Anderer Tab auf diesem PC (Lautstärke des Soundboards) */
-bcl.onmessage=e=>{const m=e.data;if(m.t==='set')apply(m.p,m.v);if(m.t==='lv')lv(m);if(m.t==='layout')window.onLayout?.(m.d);if(m.t==='lit')window.onLit?.(m.id,m.on)};
+bcl.onmessage=e=>{const m=e.data;if(m.t==='set')apply(m.p,m.v);if(m.t==='lv')lv(m);if(m.t==='layout')window.onLayout?.(m.d);if(m.t==='lit')window.onLit?.(m.id,m.on);window.onMsg?.(m)};
 bcl.postMessage({t:'hello'});
 
 /* Start */
 const qroom=new URLSearchParams(location.search).get('room')||(MOB?localStorage.sbxRoom:'');
 if(qroom){$('#rc').value=qroom;joinRoom(qroom)}
-else if(!MOB)perm().then(s=>{if(['granted','unknown'].includes(s))bconn()});
+else if(!MOB&&!window.noBridge)perm().then(s=>{if(['granted','unknown'].includes(s))bconn()});
