@@ -95,3 +95,15 @@ was ein Gerät beim ersten Beitritt bekommt (Standard: alles). ✎ benennt ein G
 - Der PC, auf dem das Soundboard läuft, ist nicht eingeschränkt. Die Rechte gelten nur für Geräte, die über den Raumcode beitreten.
 - Geräte, die noch eine alte, im Browser zwischengespeicherte Version der Seite haben, melden sich nicht an und haben keinen Zugriff:
   Seite am Handy/iPad neu laden.
+
+### Rechte pro Kategorie
+
+Bei jedem Gerät gibt es zusätzlich den aufklappbaren Bereich **Kategorien (Soundboard + Controller)**. Standard ist „Alle Kategorien“
+(auch neue). Nimmst du den Haken weg, wählst du einzelne Kategorien aus, nach Decks sortiert. Beispiel: Gerät 1 nur „Memes“,
+Gerät 2 „Memes“ und „Allgemein“.
+
+- Das Gerät bekommt nur seine Kategorien zu sehen (Tabs, Decks und Pads der anderen fehlen), und der PC lehnt Pads aus anderen Kategorien ab.
+- Neue Kategorien sind für eingeschränkte Geräte erst nach dem Anhaken sichtbar.
+- Jede Kategorie hat eine feste, unsichtbare ID: Umbenennen ändert die Rechte nicht.
+- „Stopp“ stoppt immer alles, auch Sounds aus Kategorien, die das Gerät nicht sehen darf.
+- Das Loslassen eines gehaltenen Buttons geht immer durch, damit keine Taste hängen bleibt.
