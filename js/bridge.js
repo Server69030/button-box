@@ -1,5 +1,6 @@
 /* Verbindung zur PC-Bridge (Tasten, MIDI, Voicemeeter) */
-const MS={};let KIND=null;   // KIND = laufende Voicemeeter-Version laut Bridge
+const MS={};let KIND=null,BRM=false;   // BRM = diese Bridge kennt Medientasten (neue Version)
+const mediaPing=()=>{if(typeof mediaPush==='function')mediaPush()};   // KIND = laufende Voicemeeter-Version laut Bridge
 //   // zuletzt bekannte Mixer-Werte, z. B. 's0.gain' -> -6.5
 const brs=m=>{if(br&&br.readyState===1)br.send(JSON.stringify(m))};
 const brSt=(t,ok)=>{$('#wss').textContent=t;$('#brd').textContent=ok?'●':'○';$('#brd').style.color=ok?'#3c3':''};
@@ -11,14 +12,16 @@ function brConnect(){
   brSt('Verbinde …');let ok=false,ws;
   try{ws=new WebSocket($('#wsu').value)}catch{brSt('✖ Ungültige Adresse');return}
   br=ws;
-  ws.onopen=()=>{ok=true;brSt('✔ verbunden',true)};
+  ws.onopen=()=>{ok=true;BRM=false;brSt('✔ verbunden',true);mediaPing()};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='set'){MS[m.p]=m.v;if(host)bc({t:'m',p:m.p,v:m.v})}
     if(m.t==='sets'){Object.assign(MS,m.d);if(host)bc({t:'ms',d:m.d})}
+    if(m.t==='caps'){BRM=!!m.media;mediaPing()}
     if(m.t==='kind'){KIND=m.v;if(host)bc(m)}
     if(m.t==='lv'&&host)bc(m)};
   ws.onclose=async()=>{
     if(br!==ws)return;
+    BRM=false;mediaPing();
     const st=await brPerm();
     brSt(st==='denied'
       ?'✖ Der Browser blockiert den Zugriff auf deinen PC. Schloss-Symbol neben der Adresse → Website-Einstellungen → „Lokales Netzwerk“ bzw. „Loopback“ auf Zulassen stellen.'

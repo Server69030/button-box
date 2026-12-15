@@ -17,5 +17,6 @@ $('#ecl').onclick=()=>$('#ed').close();
 $('#edel').onclick=()=>{cat().rows.forEach(r=>{const i=r.indexOf(editP);if(i>=0)r.splice(i,1)});$('#ed').close();save();render()};
 $('#eok').onclick=async()=>{
   ed.n=$('#en').value;ed.m=$('#em').value;ed.mn=$('#emn').value===''?null:+$('#emn').value;
-  for(const[id,f]of Object.entries(edFiles)){await put(id,f);delete bufs[id]}
+  try{for(const[id,f]of Object.entries(edFiles)){await put(id,f);delete bufs[id]}}
+  catch{return toast('Der Sound konnte nicht gespeichert werden. Ist der Speicher des Geräts voll?')}
   Object.assign(editP,{n:ed.n,c:ed.c,m:ed.m,mn:ed.mn,a:ed.a});$('#ed').close();save();render()};

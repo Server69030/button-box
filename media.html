@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soundboard · Medien</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/media.css">
+</head>
+<body>
+<nav class="top">
+  <a href="index.html" id="back">← Soundboard</a>
+  <a href="mixer.html">Mixer</a><a href="controller.html">Controller</a><a href="sampler.html">Sampler</a><a href="spotify.html">Spotify</a><a href="media.html">Medien</a>
+  <span class="logo">MEDIEN</span>
+  <span class="chip" id="stB" hidden>Bridge ○</span><button id="bB" hidden>Bridge</button>
+  <span class="chip" id="stR">Raum ○</span><input id="rc" maxlength="7" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Raumcode"><button id="rB">Beitreten</button>
+  <div id="hint"></div>
+</nav>
+
+<main class="me">
+  <div id="msg" hidden></div>
+  <div class="grid" id="pad">
+    <button data-a="prev" class="k"><span>⏮</span><small>Zurück</small></button>
+    <button data-a="play_pause" class="k main"><span>⏯</span><small>Play / Pause</small></button>
+    <button data-a="next" class="k"><span>⏭</span><small>Weiter</small></button>
+    <button data-a="vol_down" class="k rep"><span>🔉</span><small>Leiser</small></button>
+    <button data-a="mute" class="k"><span>🔇</span><small>Stumm</small></button>
+    <button data-a="vol_up" class="k rep"><span>🔊</span><small>Lauter</small></button>
+  </div>
+  <p class="note">Diese Tasten wirken wie die Medientasten einer Tastatur auf deinem PC: Sie steuern den Player, der dort zuletzt etwas
+  abgespielt hat (Spotify, YouTube im Browser, Apple Music, VLC …). Die Lautstärke ist die des PCs.
+  Für Cover, Lyrics und genaue Spotify-Steuerung gibt es die Seite <a href="spotify.html">Spotify</a>.
+  <br><small>Tastatur: Leertaste = Play/Pause, ← → = Zurück/Weiter, ↑ ↓ = Lautstärke, M = Stumm.</small></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/common/peer.js"></script>
+<script src="js/common/access.js"></script>
+<script src="js/common/controls.js"></script>
+<script>window.noBridge=true</script>
+<script src="js/common/link.js"></script>
+<script src="js/media/page.js"></script>
+</body>
+</html>

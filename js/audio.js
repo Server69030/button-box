@@ -1,9 +1,19 @@
 /* Audio-Engine und Ausführung der Button-Aktionen */
 const ac=new (window.AudioContext||window.webkitAudioContext)(),master=ac.createGain();master.connect(ac.destination);
-const idb=new Promise(r=>{const o=indexedDB.open('sbx',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onsuccess=()=>r(o.result)});
-const put=async(k,v)=>(await idb).transaction('s','readwrite').objectStore('s').put(v,k);
+const idb=new Promise((r,x)=>{const o=indexedDB.open('sbx',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onsuccess=()=>r(o.result);o.onerror=()=>x(o.error)});
+/* Speichern wartet jetzt, bis der Sound wirklich geschrieben ist, und meldet Fehler (z. B. Speicher voll, vor allem auf Handys) */
+const put=async(k,v)=>{const d=await idb;return new Promise((res,rej)=>{const t=d.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error||new Error('Speichern fehlgeschlagen'))})};
 const get=async k=>{const d=await idb;return new Promise(r=>{const o=d.transaction('s').objectStore('s').get(k);o.onsuccess=()=>r(o.result)})};
 const bufs={},cnt={},srcs=[];
+/* iPhone/iPad: Audio startet erst nach einer echten Berührung (nicht schon bei pointerdown) und folgt sonst dem Stumm-Schalter */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+const UNLOCK=['touchend','click','pointerup','keydown'];
+function unlockAudio(){
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  try{const s=ac.createBufferSource();s.buffer=ac.createBuffer(1,1,22050);s.connect(ac.destination);s.start(0)}catch{}
+  if(ac.state==='running')UNLOCK.forEach(e=>removeEventListener(e,unlockAudio,true));
+}
+UNLOCK.forEach(e=>addEventListener(e,unlockAudio,true));
 async function buf(id){if(bufs[id])return bufs[id];const b=await get(id);if(!b)return null;return bufs[id]=await ac.decodeAudioData(await b.arrayBuffer())}
 function lit(id,on){document.querySelectorAll(`[data-id="${id}"]`).forEach(e=>e.classList.toggle('on',on));if(host)bc({t:'l',id,on});if(typeof bcl!=='undefined')bcl.postMessage({t:'lit',id,on})}
 async function snd(a){

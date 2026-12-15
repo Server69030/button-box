@@ -4,19 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soundboard</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0c10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Soundboard">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="mobile"><div class="logo" style="font-size:2em">SOUNDBOARD</div><div>Raumcode eingeben, um dem Board beizutreten</div><input id="mcode" maxlength="7" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCDE"><button id="mgo" class="tab a" style="font-size:1.2em">Beitreten</button><div id="mst"></div></div>
+<div id="mobile"><div class="logo" style="font-size:2em">SOUNDBOARD</div>
+<button id="mown" class="tab a big">▶ Auf diesem Handy benutzen<small>Eigene Sounds, funktioniert ohne PC und offline</small></button>
+<div class="or">oder</div><div>Mit dem Soundboard eines PCs verbinden (Raumcode)</div><input id="mcode" maxlength="7" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCDE"><button id="mgo" class="tab a" style="font-size:1.2em">Beitreten</button><div id="mst"></div></div>
 
 <header>
 <span class="logo">◉ SOUNDBOARD</span>
-<div class="grp"><select id="deck"></select><button class="pc ed" id="addDeck">+ Deck</button></div>
-<div class="grp"><button id="stop">■ Stopp</button><button class="tg pc" id="editBtn">✎ Bearbeiten</button></div>
+<div class="grp"><select id="deck"></select><button class="ed edc" id="addDeck">+ Deck</button></div>
+<div class="grp"><button id="stop">■ Stopp</button><button class="tg edc" id="editBtn">✎ Bearbeiten</button></div>
 <div class="sp"></div>
 <label class="grp sz" title="Button-Größe">klein<input type="range" id="size" min="64" max="170" value="100">groß</label>
 <div class="grp"><select id="theme" title="Design"><option value="neon">Neon</option><option value="cyber">Cyber</option><option value="light">Hell</option><option value="retro">Retro</option></select><input type="color" id="glow" title="Leuchtfarbe"></div>
-<div class="grp"><button id="roomBtn">⌁ Raum</button><button id="mixBtn">🎚 Mixer</button><button id="ctlBtn">🎛 Controller</button><button id="spBtn">🥁 Sampler</button><button id="muBtn">🎵 Spotify</button><button class="pc" id="brBtn">⚙ Bridge <span id="brd">○</span></button></div>
+<div class="grp"><button id="bkBtn" title="Sounds und Layout sichern oder auf ein anderes Gerät übertragen">💾 Backup</button><button id="roomBtn">⌁ Raum</button><button class="rm" id="mixBtn">🎚 Mixer</button><button class="rm" id="ctlBtn">🎛 Controller</button><button id="spBtn">🥁 Sampler</button><button class="rm" id="muBtn">🎵 Spotify</button><button class="rm" id="meBtn">⏯ Medien</button><button class="pc" id="brBtn">⚙ Bridge <span id="brd">○</span></button></div>
 </header>
 <div class="tabs" id="tabs"></div>
 <main><div id="grid"></div></main>
@@ -27,10 +37,10 @@
 <label>Name</label><input id="en">
 <label>Aktionen (Sounds und PC-Tasten)</label>
 <div id="acts"></div>
-<div style="display:flex;gap:6px"><button id="aS">+ Sound</button><button id="aK">+ PC-Taste</button></div>
+<div style="display:flex;gap:6px"><button id="aS">+ Sound</button><button id="aK" class="pc">+ PC-Taste</button></div>
 <label>Ausführung bei mehreren Aktionen</label>
 <select id="em"><option value="par">Alle gleichzeitig</option><option value="seq">Nacheinander</option></select>
-<label>MIDI-Note 0–127 (leer = automatisch)</label><input type="number" id="emn" min="0" max="127">
+<div class="pc"><label>MIDI-Note 0–127 (leer = automatisch)</label><input type="number" id="emn" min="0" max="127"></div>
 <label>Leuchtfarbe</label><input type="color" id="ec"> <button id="ecc">global verwenden</button>
 <div style="display:flex;gap:8px;margin-top:16px"><button id="eok" class="tab a">Speichern</button><button id="edel">Löschen</button><button id="ecl">Abbrechen</button></div></dialog>
 
@@ -40,7 +50,15 @@
 <button id="rhost" class="pc tab a">Raum erstellen (dieser PC führt alles aus)</button>
 <div id="devBox" style="display:none"><label>Rechte der Geräte (Handy, iPad …)</label><div id="devNew" class="dv"></div><div id="devList"></div></div>
 <label>Raum beitreten</label><input id="rcode" maxlength="7" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Code" style="text-transform:uppercase"><button id="rjoin" style="margin-top:8px">Beitreten</button>
+<div><button id="rleave" style="display:none;margin-top:12px">Raum verlassen und eigenes Soundboard nutzen</button></div>
 <div><button id="rcl" style="margin-top:12px">Schließen</button></div></dialog>
+
+<dialog id="bk"><h3 style="margin:0">Backup und Übertragen</h3>
+<p style="font-size:.9em;opacity:.85;line-height:1.5">Alles (Buttons, Kategorien, Sounds) wird in <b>eine Datei</b> gepackt. So bringst du dein Soundboard vom PC aufs Handy oder zurück, oder sicherst es. Die Datei kannst du per AirDrop, Cloud oder Kabel verschicken.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bkOut" class="tab a">⬇ Backup speichern</button><button id="bkLoad">⬆ Backup laden</button></div>
+<div id="bkSt" style="margin-top:10px;font-size:.9em"></div>
+<div><button id="bkCl" style="margin-top:12px">Schließen</button></div></dialog>
+<input type="file" id="bkIn" hidden>
 
 <dialog id="bridge"><h3 style="margin:0">PC-Bridge (Tasten · MIDI · Voicemeeter)</h3>
 <p style="font-size:.9em;opacity:.85">Ein Browser darf keine Tasten drücken oder MIDI-Geräte anlegen. Dafür gibt es ein kleines Skript, das auf deinem PC läuft:</p>
@@ -62,10 +80,12 @@
 <script src="js/ui.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/upload.js"></script>
+<script src="js/backup.js"></script>
 <script src="js/keyboard.js"></script>
 <script src="js/mixer.js"></script>
 <script src="js/perm.js"></script>
 <script src="js/rooms.js"></script>
+<script src="js/media/host.js"></script>
 <script src="js/spotify/auth.js"></script>
 <script src="js/spotify/engine.js"></script>
 <script src="js/main.js"></script>

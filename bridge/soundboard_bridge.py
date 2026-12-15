@@ -3,7 +3,7 @@
 # Start: python soundboard_bridge.py [banana|potato|basic]
 import asyncio, json, math, re, sys
 import websockets
-BRIDGE_VERSION = '2026-12-13-a'
+BRIDGE_VERSION = '2026-12-13-b'
 print('Soundboard-Bridge', BRIDGE_VERSION)
 from pynput.keyboard import Controller, Key
 
@@ -31,6 +31,15 @@ SPECIAL = {'Enter': Key.enter, 'NumpadEnter': Key.enter, 'Space': Key.space, 'Ta
            'MetaLeft': Key.cmd, 'CapsLock': Key.caps_lock}
 for i in range(1, 13):
     SPECIAL['F%d' % i] = getattr(Key, 'f%d' % i)
+# Medientasten des Betriebssystems (wirken auf den Player, der zuletzt Medien abgespielt hat)
+MEDIA = {'play_pause': 'media_play_pause', 'next': 'media_next', 'prev': 'media_previous',
+         'vol_up': 'media_volume_up', 'vol_down': 'media_volume_down', 'mute': 'media_volume_mute'}
+
+def media_key(name):
+    attr = MEDIA.get(name)
+    k = getattr(Key, attr, None) if attr else None   # nicht jede Plattform kennt jede Taste
+    if k is not None: kb.tap(k)
+
 NUMOPS = {'NumpadAdd': '+', 'NumpadSubtract': '-', 'NumpadMultiply': '*', 'NumpadDivide': '/', 'NumpadDecimal': ','}
 
 def resolve(code, ch):
@@ -273,6 +282,7 @@ clients = set()
 async def handler(ws):
     clients.add(ws)
     try:
+        await ws.send(json.dumps({'t': 'caps', 'v': BRIDGE_VERSION, 'media': True}))   # sagt der Seite, was diese Bridge kann
         if VMKIND: await ws.send(json.dumps({'t': 'kind', 'v': VMKIND}))
         if vm:
             if last: await ws.send(json.dumps({'t': 'sets', 'd': dict(last)}))
@@ -283,6 +293,7 @@ async def handler(ws):
             elif t == 'kd': key_down(ws, m['code'], m.get('k', ''))
             elif t == 'ku': key_up(m['code'])
             elif t == 'ka': release_all()
+            elif t == 'media': media_key(m.get('a'))
             elif t == 'note': send_note(m['n'], m['on'])
             elif t == 'set' and apply(m.get('p'), m.get('v')):
                 websockets.broadcast(clients - {ws}, json.dumps({'t': 'set', 'p': m['p'], 'v': m['v']}))

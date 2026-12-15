@@ -1,8 +1,8 @@
 # Soundboard
 
 Web-Soundboard mit Decks, Kategorien, Reihen, Buttons mit mehreren Aktionen (Sounds und PC-Tasten),
-Raumcodes (Handy/iPad als Fernbedienung), MIDI, Voicemeeter und drei Geräte-Seiten:
-Mixer, Controller und Sampler.
+Raumcodes (Handy/iPad als Fernbedienung), MIDI, Voicemeeter und fünf Geräte-Seiten:
+Mixer, Controller, Sampler, Spotify und Medien. Jedes Gerät kann einzeln freigegeben werden.
 
 ## Struktur
 
@@ -25,6 +25,11 @@ js/spotify/auth.js             Spotify-Login (PKCE)
 js/spotify/engine.js           Spotify-Motor am PC (fragt ab, führt Befehle aus)
 js/spotify/player.js           Spotify-Seite (Anzeige, Steuerung, Lyrics)
 spotify.html, css/spotify.css  Spotify-Seite
+media.html, css/media.css      Medien-Seite (Medientasten des PCs: Play/Pause, Weiter, Zurück, Lautstärke)
+js/media/host.js, page.js      Medientasten: Weiterleitung am PC / Seite
+js/backup.js                   Backup und Übertragen (.sbxpack)
+sw.js, manifest.webmanifest, icons/   App-Installation und Offline-Betrieb
+tools/make-sw.py               erzeugt sw.js neu (nach dem Hinzufügen neuer Dateien ausführen)
 js/mixer/console.js            Aufbau des Pults
 js/controller/controller.js    Controller
 js/sampler/engine.js, ui.js    Sampler (Audio, Effekte, Speicher / Oberfläche)
@@ -145,3 +150,57 @@ Sie läuft am PC und auf Handy/iPad im Raum. Spotify selbst wird **nur vom Sound
 
 Spotify ist ein eigenes Panel in „Rechte der Geräte“. Geräte, die bisher alles durften, bekommen es automatisch;
 bewusst eingeschränkte Geräte nicht. Neue Geräte: nach der Einstellung „Neue Geräte dürfen“.
+
+## Medien (Pause, Weiter, Zurück für jeden Player)
+
+Die Seite **Medien** (`media.html`) hat große Tasten für Zurück, Play/Pause, Weiter, Leiser, Stumm und Lauter. Sie wirken wie die
+Medientasten einer Tastatur auf dem PC und steuern damit den Player, der dort **zuletzt Medien abgespielt hat**: Spotify, YouTube im
+Browser, Apple Music, VLC und so weiter. Die Lautstärke ist die Systemlautstärke des PCs, und beim Halten der Lautstärke-Tasten
+wiederholt sie sich. Am Rechner gehen auch Leertaste, ← →, ↑ ↓ und M.
+
+- Läuft am PC und auf Handy/iPad im Raum. Die Befehle gehen über das Soundboard am PC an die Bridge, das offen sein muss.
+- Braucht die **neue Bridge** (Version 2026-12-13-b). Die Seite meldet selbst, wenn die Bridge fehlt oder zu alt ist.
+  Neu herunterladen: Soundboard → Bridge-Knopf → Herunterladen, dann `soundboard_bridge.py` neu starten.
+- Medien ist ein eigenes Panel in „Rechte der Geräte“ (wie Spotify: Geräte mit vollem Zugriff bekommen es automatisch).
+- Höchstens 12 Tasten pro Sekunde, und es gibt nur diese sechs festen Tasten, nichts anderes lässt sich darüber auslösen.
+- Hinweis: Auf manchen Systemen (vor allem Linux und macOS) kennt `pynput` nicht jede Medientaste. Eine unbekannte Taste wird einfach ignoriert.
+
+## Update-Checkliste (nach dem Einspielen dieser Version)
+
+1. Alle Dateien auf GitHub ersetzen (die ZIP komplett entpacken).
+2. **Bridge neu herunterladen und neu starten** (Tasten halten und Medientasten brauchen die neue Version).
+3. Seiten auf Handy/iPad **neu laden** (ggf. Browser-Cache leeren), sonst melden sie sich nicht mehr an.
+4. Spotify (falls gewünscht): einmal einrichten, siehe Abschnitt „Spotify“.
+5. In „Rechte der Geräte“ prüfen, was welches Gerät darf.
+
+## Soundboard komplett auf dem Handy (ohne PC)
+
+Beim ersten Start auf dem Handy fragt das Soundboard: **„Auf diesem Handy benutzen“** oder mit dem Raumcode eines PCs verbinden.
+Die Wahl wird gemerkt. Im eigenen Modus läuft alles auf dem Handy:
+
+- Sounds abspielen, Buttons, Kategorien und Decks **bearbeiten**, Sounds **hochladen** (auch viele auf einmal), Design wählen.
+- Alles wird auf dem Gerät gespeichert (kein Konto, kein Server) und funktioniert **offline**.
+- Nicht sichtbar, weil sie einen PC brauchen: Mixer, Controller, Spotify, Medien, PC-Tasten, MIDI und Bridge.
+  Sie erscheinen, sobald du über **⌁ Raum** einem PC beitrittst. Dort steuerst du das Board des PCs; Bearbeiten ist dann aus.
+  **„Raum verlassen“** bringt dich zurück zu deinem eigenen Board.
+- Der **Sampler** läuft immer lokal auf dem Gerät.
+
+### Als App installieren
+
+- iPhone/iPad (Safari): Teilen → **Zum Home-Bildschirm**. Android (Chrome): Menü → **App installieren**.
+- Die installierte App öffnet im Vollbild und läuft offline. Updates kommen automatisch an, sobald das Gerät online ist.
+- Der Offline-Betrieb braucht eine `https://`-Adresse (GitHub Pages passt). Nach dem Hinzufügen eigener Dateien einmal `python tools/make-sw.py` ausführen.
+
+### Backup und Übertragen (💾)
+
+Der Knopf **💾 Backup** packt Buttons, Kategorien und alle Sounds in **eine Datei** (`.sbxpack`). So bringst du dein Board vom PC aufs Handy
+(oder zurück) per AirDrop, Cloud oder Kabel, oder sicherst es. **„Backup laden“ ersetzt** das Board auf dem Gerät (nach Rückfrage).
+Eine Backup-Datei wird beim Laden geprüft und aus einer Positivliste neu aufgebaut, damit auch eine fremde Datei keinen Code einschleusen kann.
+
+### Hinweise für iPhone und Handys allgemein
+
+- **Stumm-Schalter:** Das Soundboard stellt die Tonausgabe auf „Wiedergabe“, damit der Ton auch bei aktivem Stumm-Schalter kommt
+  (nötig: iOS 16.4 oder neuer). Bei älteren Versionen den Schalter ausstellen.
+- Browser dürfen Daten von Webseiten löschen, die lange nicht geöffnet wurden (Safari nach ca. 7 Tagen). Eine **installierte App** ist davon
+  ausgenommen, und das Soundboard bittet den Browser, die Daten dauerhaft zu halten. Mach trotzdem ab und zu ein Backup.
+- Ist der Gerätespeicher voll, meldet das Soundboard jetzt, dass ein Sound nicht gespeichert werden konnte (früher fiel das nicht auf).

@@ -99,3 +99,12 @@ dialog .dc{flex-basis:100%;font-size:12px}
 dialog .dc summary{cursor:pointer;color:var(--mu)}
 dialog .dc .dcl{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 2px 4px}
 dialog .dc .dcl small{flex-basis:100%;color:var(--mu);margin-top:4px}
+
+/* ===== Handy: eigenständig nutzen ===== */
+.remote .edc{display:none!important}                 /* als Raum-Gast gibt es nichts zu bearbeiten */
+.mob:not(.remote) .rm{display:none}                   /* Mixer/Controller/Spotify/Medien brauchen den PC, nur im Raum sichtbar */
+#mobile .big{font-size:1.15em;padding:16px 22px;display:flex;flex-direction:column;gap:4px;align-items:center;width:min(380px,92vw)}
+#mobile .big small{font-size:.7em;opacity:.8;font-weight:400}
+#mobile .or{opacity:.6;font-size:.9em;letter-spacing:.2em;text-transform:uppercase}
+.mob button,.mob select{min-height:40px}
+.mob .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}.mob .tabs .tab,.mob .tabs button{flex:0 0 auto}

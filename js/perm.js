@@ -1,5 +1,5 @@
 /* Geräte-Rechte (Host am PC): welches Gerät darf welches Panel benutzen */
-const SCOPE={sb:['p','pu','x'],ct:['p','pu','m','x'],mx:['m'],sp:[],mu:['spc']};   // Nachrichten, die ein Panel überhaupt senden darf
+const SCOPE={sb:['p','pu','x'],ct:['p','pu','m','x'],mx:['m'],sp:[],mu:['spc'],me:['med']};   // Nachrichten, die ein Panel überhaupt senden darf
 let PERM=null;try{PERM=JSON.parse(localStorage.sbxPerm)}catch{}
 PERM=PERM||{};PERM.def=PERM.def||{sb:1,mx:1,ct:1,sp:1};PERM.dev=PERM.dev||{};
 /* Panels, die es beim letzten Speichern noch nicht gab (z. B. Spotify): Neue Geräte bekommen den Standard.
@@ -34,7 +34,8 @@ function sendAccess(cn){
   if(!d||!cn.open)return;
   cn.send({t:'perm',p:d.p});
   if(cn.ok&&!was&&cn.panel==='mu'&&typeof spSend==='function'){spSend(cn);spSoon(300)}
-  if(cn.ok&&!was){sendLayout(cn);if(cn.panel!=='sp'&&cn.panel!=='mu'){if(KIND)cn.send({t:'kind',v:KIND});Object.entries(MS).forEach(([k,v])=>cn.send({t:'m',p:k,v}))}}
+  if(cn.ok&&!was&&cn.panel==='me'&&typeof mediaPush==='function')mediaPush(cn);
+  if(cn.ok&&!was){sendLayout(cn);if(['sb','mx','ct'].includes(cn.panel)){if(KIND)cn.send({t:'kind',v:KIND});Object.entries(MS).forEach(([k,v])=>cn.send({t:'m',p:k,v}))}}
   if(!cn.ok&&was){cn.hd?.forEach(releasePad);cn.hd=null}          // Rechte entzogen: gehaltene Tasten loslassen
 }
 

@@ -3,12 +3,15 @@ const LB={KeyY:'Z',KeyZ:'Y',Minus:'ß',Equal:'´',BracketLeft:'Ü',BracketRight:
 const lbl=c=>c?(LB[c]||c.replace(/^(Key|Digit)/,'').replace('Numpad','N')):'–';
 const badge=p=>{const k=p.a.filter(a=>a.y==='k').map(a=>lbl(a.k)+(a.hm==='hold'?'↧':a.hm==='tog'?'⇅':'')).join(p.m==='seq'?'›':'+'),s=p.a.filter(a=>a.y==='s').length;return(s?'🔊'+(s>1?s:''):'')+(k?' ⌨ '+k:'')+(p.a.length>1?(p.m==='seq'?' ⇢':' ⇉'):'')};
 function render(){
+  if(guest&&edit){edit=false;$('#editBtn').classList.remove('a')}   // als Raum-Gast gibt es nichts zu bearbeiten
+  document.body.classList.toggle('remote',!!guest);
+  $('#roomBtn').textContent=guest?'⌁ Raum '+roomCode+' ●':'⌁ Raum';$('#rleave').style.display=guest?'':'none';
   const v=view();document.documentElement.dataset.theme=v.theme;document.documentElement.style.setProperty('--glow',v.glow);document.documentElement.style.setProperty('--ps',(S.size||100)+'px');
   $('#theme').value=v.theme;$('#glow').value=v.glow;
   D=Math.min(D,v.decks.length-1);C=Math.min(C,cur().cats.length-1);
   $('#deck').innerHTML=v.decks.map((d,i)=>`<option value="${i}" ${i==D?'selected':''}>${esc(d.name)}</option>`).join('');
-  $('#tabs').innerHTML=cur().cats.map((c,i)=>`<button class="tab ${i==C?'a':''}" data-c="${i}">${esc(c.name)}</button>`).join('')+(edit?'<button class="pc" id="addCat">+ Kategorie</button><button class="pc" id="renCat">✎ Name</button><button class="pc" id="upCat" title="Mehrere Audio-Dateien auswählen – jede wird ein Button, der Name kommt vom Dateinamen">⬆ Sounds hochladen</button>':'');
-  $('#grid').innerHTML=cat().rows.map((r,ri)=>`<div class="row">${r.map(p=>`<button class="pad ${cnt[p.id]>0?'on':''}" data-id="${p.id}" ${p.c?`style="--g:${p.c}"`:''}><b>${esc(p.n)}</b><i>${badge(p)}</i></button>`).join('')}${edit?`<button class="pad add" data-ar="${ri}">+ Button</button>`:''}</div>`).join('')+(edit?'<button class="add" id="addRow" style="padding:14px">+ Reihe</button>':'');
+  $('#tabs').innerHTML=cur().cats.map((c,i)=>`<button class="tab ${i==C?'a':''}" data-c="${i}">${esc(c.name)}</button>`).join('')+(edit?'<button class="edc" id="addCat">+ Kategorie</button><button class="edc" id="renCat">✎ Name</button><button class="edc" id="upCat" title="Mehrere Audio-Dateien auswählen – jede wird ein Button, der Name kommt vom Dateinamen">⬆ Sounds hochladen</button>':'');
+  $('#grid').innerHTML=cat().rows.map((r,ri)=>`<div class="row">${r.map(p=>`<button class="pad ${cnt[p.id]>0?'on':''}" data-id="${esc(p.id)}" ${p.c?`style="--g:${esc(p.c)}"`:''}><b>${esc(p.n)}</b><i>${esc(badge(p))}</i></button>`).join('')}${edit?`<button class="pad add" data-ar="${ri}">+ Button</button>`:''}</div>`).join('')+(edit?'<button class="add" id="addRow" style="padding:14px">+ Reihe</button>':'');
   document.body.classList.toggle('edit',edit);
 }
 const ptr=new Map();   // welcher Finger/Mauszeiger hält welchen Button
