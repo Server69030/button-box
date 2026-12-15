@@ -1,6 +1,6 @@
 /* Service Worker: macht das Soundboard installierbar und offline nutzbar.
    Zuerst wird immer aus dem Netz geladen (so kommen Updates sofort an); nur ohne Netz kommt die gespeicherte Kopie. */
-const VERSION = 'sbx-5b1e87c639';
+const VERSION = 'sbx-dece33b60a';
 const CORE = [
   "./",
   "controller.html",
@@ -11,6 +11,7 @@ const CORE = [
   "css/sampler.css",
   "css/spotify.css",
   "css/style.css",
+  "css/theme.css",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -25,10 +26,13 @@ const CORE = [
   "js/common/peer.js",
   "js/controller/controller.js",
   "js/editor.js",
+  "js/gridedit.js",
+  "js/items.js",
   "js/keyboard.js",
   "js/main.js",
   "js/media/host.js",
   "js/media/page.js",
+  "js/menu.js",
   "js/mixer.js",
   "js/mixer/console.js",
   "js/perm.js",

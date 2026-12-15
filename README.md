@@ -28,6 +28,8 @@ spotify.html, css/spotify.css  Spotify-Seite
 media.html, css/media.css      Medien-Seite (Medientasten des PCs: Play/Pause, Weiter, Zurück, Lautstärke)
 js/media/host.js, page.js      Medientasten: Weiterleitung am PC / Seite
 js/backup.js                   Backup und Übertragen (.sbxpack)
+js/items.js, js/gridedit.js    Formen, Bilder, Regler, freies Raster (Darstellung / Bearbeiten)
+css/theme.css, js/menu.js      Erscheinungsbild (Themes, Glas-Optik, Animationen) und Menü der Kopfzeile
 sw.js, manifest.webmanifest, icons/   App-Installation und Offline-Betrieb
 tools/make-sw.py               erzeugt sw.js neu (nach dem Hinzufügen neuer Dateien ausführen)
 js/mixer/console.js            Aufbau des Pults
@@ -204,3 +206,41 @@ Eine Backup-Datei wird beim Laden geprüft und aus einer Positivliste neu aufgeb
 - Browser dürfen Daten von Webseiten löschen, die lange nicht geöffnet wurden (Safari nach ca. 7 Tagen). Eine **installierte App** ist davon
   ausgenommen, und das Soundboard bittet den Browser, die Daten dauerhaft zu halten. Mach trotzdem ab und zu ein Backup.
 - Ist der Gerätespeicher voll, meldet das Soundboard jetzt, dass ein Sound nicht gespeichert werden konnte (früher fiel das nicht auf).
+
+## Formen, Bilder, Regler und freies Raster
+
+Im Bearbeiten-Modus (✎ Bearbeiten) erscheint unter den Kategorien eine Werkzeugleiste.
+
+**Formen und Größe:** Im Button-Editor wählst du eine von 9 Formen (Quadrat, Abgerundet, Kreis, Pille, Sechseck, Achteck, Raute, Stern, Taste)
+und die Größe in Feldern (Breite und Höhe 1–6).
+
+**Bilder:** Im Button-Editor ein Bild auswählen. Es wird auf höchstens 512 Pixel verkleinert, auf dem Gerät gespeichert und füllt den Button.
+„Name nicht anzeigen“ lässt nur Bild und Form übrig. Handys im Raum bekommen die Bilder automatisch vom PC.
+Bilder sind im Backup (💾) enthalten.
+
+**Regler:** „＋ Schieberegler“ und „＋ Drehregler“. Drehregler ziehst du nach oben/rechts (Shift = fein), per Mausrad oder du tippst doppelt für den Startwert.
+Ein Regler steuert eines von:
+
+- **Soundboard-Lautstärke** (getrennt vom Mixer), **Lautstärke einer Kategorie**, **Lautstärke eines Buttons**, **Tempo und Tonhöhe** aller Sounds (wirkt auch auf laufende Sounds)
+- am PC zusätzlich **Spotify-Lautstärke**, **MIDI-Regler** (Control Change, Controller 0–127, Kanal 1–16) und **Voicemeeter-Parameter** (Lautstärke, Pan, EQ, Kompressor … von Eingängen und Ausgängen)
+
+Reglerstände bleiben gespeichert. Beim Start werden nur Audio-Regler gesetzt; MIDI und Voicemeeter werden nie ungefragt verstellt.
+Im Raum bedient ein Handy die Regler des PCs, alle Geräte sehen die Änderung live. Reglerrechte folgen den Kategorie-Rechten des Geräts.
+(MIDI-Regler und Voicemeeter brauchen die neue Bridge, Version 2026-12-14-a.)
+
+**Freies Raster:** „▦ Freies Raster“ macht aus einer Kategorie ein Raster, auf dem du Buttons und Regler frei anordnest:
+ziehen zum Verschieben, die Ecke ◢ ziehen für die Größe, + und − für die Spaltenzahl (3–16). Elemente überlappen nie; ein besetztes Ziel
+weicht auf das nächste freie Feld aus. „☰ Reihen-Ansicht“ wechselt zurück zu automatischen Reihen. Das Raster ist pro Kategorie einstellbar.
+Auf dem Handy ist das Raster waagerecht scrollbar.
+
+## Design
+
+- **Kopfzeile:** nur das Wichtigste (Logo, Deck, Stopp, Bearbeiten, Raum). Alles andere steckt im **☰ Menü**: Button-Größe, Design, Leuchtfarbe,
+  Backup, die weiteren Seiten und die PC-Bridge. Das Menü schließt bei Klick daneben, mit Esc und nach einer Auswahl.
+- **8 Themes:** Neon, Cyber, Aurora, Sunset, Forest, Mono, Retro und Hell. Jedes hat eine zweite Akzentfarbe, die mit der Leuchtfarbe zusammen
+  Logo, Hintergrund-Lichter und Linien färbt. Die Farben sind auf gute Lesbarkeit geprüft (Text mindestens 7:1, Nebenschrift mindestens 4,5:1).
+- **Buttons:** mit Tiefe, Glanz, Hover-Anheben, Eindrücken beim Antippen und pulsierendem Leuchten während der Wiedergabe.
+  Buttons mit eigener Leuchtfarbe tragen diese schon im Ruhezustand als feinen Rand.
+- **Hintergrund:** langsam wandernde Lichter. Wer in den System-Einstellungen „Bewegung reduzieren“ gewählt hat, bekommt keine Animationen.
+- Alle Farben und Formen stehen in `css/theme.css`. Dort kannst du eigene Themes ergänzen (Eintrag `[data-theme=name]` und im Menü
+  `index.html` sowie in `js/backup.js` den Namen hinzufügen).

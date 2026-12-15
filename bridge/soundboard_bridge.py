@@ -3,7 +3,7 @@
 # Start: python soundboard_bridge.py [banana|potato|basic]
 import asyncio, json, math, re, sys
 import websockets
-BRIDGE_VERSION = '2026-12-13-b'
+BRIDGE_VERSION = '2026-12-14-a'
 print('Soundboard-Bridge', BRIDGE_VERSION)
 from pynput.keyboard import Controller, Key
 
@@ -78,6 +78,12 @@ def send_note(n, on):
     if not midi: return
     if on: midi.send_noteon(0, n, 100)
     else: midi.send_noteoff(0, n)
+
+def send_cc(n, v, ch=1):
+    """MIDI Control Change (für Regler im Soundboard)."""
+    if not midi: return
+    try: midi.send_cc(max(1, min(16, int(ch))) - 1, max(0, min(127, int(n))), max(0, min(127, int(v))))
+    except Exception as e: print('MIDI-CC nicht gesendet:', e)
 
 try:
     import rtmidi2
@@ -282,7 +288,7 @@ clients = set()
 async def handler(ws):
     clients.add(ws)
     try:
-        await ws.send(json.dumps({'t': 'caps', 'v': BRIDGE_VERSION, 'media': True}))   # sagt der Seite, was diese Bridge kann
+        await ws.send(json.dumps({'t': 'caps', 'v': BRIDGE_VERSION, 'media': True, 'cc': True}))   # sagt der Seite, was diese Bridge kann
         if VMKIND: await ws.send(json.dumps({'t': 'kind', 'v': VMKIND}))
         if vm:
             if last: await ws.send(json.dumps({'t': 'sets', 'd': dict(last)}))
@@ -295,6 +301,7 @@ async def handler(ws):
             elif t == 'ka': release_all()
             elif t == 'media': media_key(m.get('a'))
             elif t == 'note': send_note(m['n'], m['on'])
+            elif t == 'cc': send_cc(m.get('n', 0), m.get('v', 0), m.get('ch', 1))
             elif t == 'set' and apply(m.get('p'), m.get('v')):
                 websockets.broadcast(clients - {ws}, json.dumps({'t': 'set', 'p': m['p'], 'v': m['v']}))
     finally:

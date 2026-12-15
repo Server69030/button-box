@@ -6,7 +6,7 @@ const PACK_MAGIC='SBXPACK1';
 
 /* alle Sound-Kennungen eines Layouts (jede Sound-Aktion hat eine eigene) */
 const packIds=s=>{const ids=new Set();
-  s.decks.forEach(d=>d.cats.forEach(c=>c.rows.forEach(r=>r.forEach(p=>{(p.a||[]).forEach(a=>{if(a.y==='s')ids.add(a.id)})}))));
+  s.decks.forEach(d=>d.cats.forEach(c=>c.rows.forEach(r=>r.forEach(p=>{(p.a||[]).forEach(a=>{if(a.y==='s')ids.add(a.id)});if(p.img)ids.add(p.img)}))));
   return[...ids]};
 
 /* ---- Layout prüfen und sauber neu aufbauen (hier neue Button-Eigenschaften ergänzen) ---- */
@@ -18,9 +18,26 @@ function cleanAction(a){
   if(a.y==='k')return{id:a.id,y:'k',k:/^[A-Za-z0-9]{0,20}$/.test(a.k||'')?(a.k||''):'',h:_num(a.h,10,5000,60),hm:['ms','hold','tog'].includes(a.hm)?a.hm:'ms'};
   return{id:a.id,y:'s',v:_num(a.v,0,2,1),f:_str(a.f,120)};
 }
+const _pos=(o,r)=>{const g=n=>o[n]==null||o[n]===''?undefined:_num(o[n],0,60,undefined);const x={};
+  if(g('gx')!==undefined&&g('gy')!==undefined){x.gx=Math.round(g('gx'));x.gy=Math.round(g('gy'))}
+  if(o.gw!=null)x.gw=Math.round(_num(o.gw,1,6,1));if(o.gh!=null)x.gh=Math.round(_num(o.gh,1,6,1));return x};
 function cleanPad(p){
   if(!p||!okId(p.id))throw new Error('Die Backup-Datei ist beschädigt.');
-  return{id:p.id,n:_str(p.n,60),c:_col(p.c),m:p.m==='seq'?'seq':'par',mn:p.mn==null||p.mn===''?null:_num(p.mn,0,127,null),a:(Array.isArray(p.a)?p.a:[]).slice(0,30).map(cleanAction)};
+  const o={id:p.id,n:_str(p.n,60),c:_col(p.c),m:p.m==='seq'?'seq':'par',mn:p.mn==null||p.mn===''?null:_num(p.mn,0,127,null),a:(Array.isArray(p.a)?p.a:[]).slice(0,30).map(cleanAction),..._pos(p)};
+  if(SHAPE_IDS.includes(p.sh))o.sh=p.sh;if(p.nl)o.nl=true;if(p.img){if(!okId(p.img))throw new Error('Die Backup-Datei ist beschädigt.');o.img=p.img}
+  return o;
+}
+const CTL_TG=['master','cat','pad','rate','spotify','midi','vm'];
+function cleanCtl(x){
+  if(!x||!okId(x.id)||!CTL_TG.includes(x.tg))throw new Error('Die Backup-Datei ist beschädigt.');
+  const tp=x.tp&&typeof x.tp==='object'?x.tp:{},T=CTL_T[x.tg],min=_num(x.min,-1000,1000,T.min);let max=_num(x.max,-1000,1000,T.max);if(!(max>min))max=min+1;
+  const t={};
+  if(x.tg==='cat'){if(!okId(tp.cat))throw new Error('Die Backup-Datei ist beschädigt.');t.cat=tp.cat}
+  if(x.tg==='pad'){if(!okId(tp.pad))throw new Error('Die Backup-Datei ist beschädigt.');t.pad=tp.pad}
+  if(x.tg==='midi'){t.cc=Math.round(_num(tp.cc,0,127,1));t.ch=Math.round(_num(tp.ch,1,16,1))}
+  if(x.tg==='vm'){if(!/^[sb][0-7]\.(gain|pan_x|pan_y|comp|gate|denoiser|eqgain1|eqgain2|eqgain3)$/.test(tp.p||''))throw new Error('Die Backup-Datei ist beschädigt.');t.p=tp.p}
+  const o={id:x.id,t:'ctl',k:x.k==='knob'?'knob':'slider',n:_str(x.n,40)||'Regler',tg:x.tg,tp:t,min,max,def:_num(x.def,min,max,min),..._pos(x)};
+  if(_col(x.c))o.c=_col(x.c);return o;
 }
 function cleanLayout(l){
   if(!l||!Array.isArray(l.decks)||!l.decks.length||l.decks.length>100)throw new Error('Die Backup-Datei hat ein unbekanntes Format.');
@@ -28,10 +45,13 @@ function cleanLayout(l){
     if(!d||!Array.isArray(d.cats)||!d.cats.length)throw new Error('Die Backup-Datei ist beschädigt.');
     return{name:_str(d.name,40)||'Deck',cats:d.cats.map(c=>{
       if(!c||!Array.isArray(c.rows))throw new Error('Die Backup-Datei ist beschädigt.');
-      return{id:okId(c.id)?c.id:undefined,name:_str(c.name,40)||'Kategorie',rows:c.rows.slice(0,200).map(r=>{
-        if(!Array.isArray(r))throw new Error('Die Backup-Datei ist beschädigt.');return r.slice(0,200).map(cleanPad)})}})};
+      const o={id:okId(c.id)?c.id:undefined,name:_str(c.name,40)||'Kategorie',rows:c.rows.slice(0,200).map(r=>{
+        if(!Array.isArray(r))throw new Error('Die Backup-Datei ist beschädigt.');return r.slice(0,200).map(cleanPad)})};
+      if(Array.isArray(c.ctls))o.ctls=c.ctls.slice(0,100).map(cleanCtl);
+      if(c.free&&typeof c.free==='object')o.free={cols:Math.round(_num(c.free.cols,3,16,8))};
+      return o}),};
   });
-  return{decks,theme:['neon','cyber','light','retro'].includes(l.theme)?l.theme:'neon',glow:_col(l.glow)||'#ff8a00',size:_num(l.size,40,260,100)};
+  return{decks,theme:['neon','cyber','aurora','sunset','forest','mono','retro','light'].includes(l.theme)?l.theme:'neon',glow:_col(l.glow)||'#ff8a00',size:_num(l.size,40,260,100)};
 }
 
 /* ---- Packen ---- */

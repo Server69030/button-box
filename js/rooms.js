@@ -22,6 +22,8 @@ function startHost(c){
     cn.on('data',m=>{if(m.t==='hi')return identify(cn,m);if(!allowed(cn,m))return;   // alles andere nur mit Recht für diese Seite
       if(m.t==='p'){const x=everyPad().find(y=>y.id===m.id);if(x){(cn.hd=cn.hd||new Set()).add(x.id);runPad(x,true)}}
       if(m.t==='pu'){cn.hd?.delete(m.id);releasePad(m.id)}
+      if(m.t==='cv'){const c=findCtl(m.id);if(c)setCtl(c,m.v,{from:cn})}
+      if(m.t==='img')sendImg(cn,m.id);
       if(m.t==='spc')spotifyCmd(m,cn);
       if(m.t==='med')mediaCmd(m,cn);
       if(m.t==='m')relay(m,cn);if(m.t==='x')stopAll()})});
@@ -49,7 +51,10 @@ function join(c){
     const cn=p.connect('sbx-'+c,{reliable:true});
     cn.on('error',e=>{clearTimeout(to);fail(peerErr(e))});
     cn.on('open',()=>{clearTimeout(to);done=true;guest=cn;roomCode=c;cn.send(HELLO());localStorage.sbxRoom=c;localStorage.sbxMode='room';render();$('#mobile').style.display='none';$('#room').close?.();document.title='Raum '+c});
-    cn.on('data',m=>{if(m.t==='s'){R=m.d;render()}if(m.t==='l')lit(m.id,m.on);if(m.t==='perm')applyPerm(m.p,roomCode)});
+    cn.on('data',m=>{if(m.t==='s'){R=m.d;render()}if(m.t==='l')lit(m.id,m.on);if(m.t==='perm')applyPerm(m.p,roomCode);
+      if(m.t==='cv'&&Number.isFinite(+m.v)){RCV[m.id]=+m.v;paintCtl(m.id,+m.v)}
+      if(m.t==='cvall'&&m.d&&typeof m.d==='object'){for(const k of Object.keys(RCV))delete RCV[k];for(const[k,v]of Object.entries(m.d))if(Number.isFinite(+v))RCV[k]=+v;if(guest)render()}
+      if(m.t==='imgd'&&okId(m.id)&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(m.d||''))setImg(m.id,m.d)});
     cn.on('close',()=>{guest=null;R=null;rinfo('Verbindung getrennt');if(MOB&&!leaving)$('#mobile').style.display='flex';leaving=false;render()});
   });
 }
@@ -57,6 +62,16 @@ function join(c){
 $('#rleave').onclick=()=>{
   leaving=true;localStorage.sbxMode='own';localStorage.removeItem('sbxRoom');
   try{guest&&guest.close()}catch{}try{guestPeer&&guestPeer.destroy()}catch{}
-  guest=null;R=null;document.title='Soundboard';$('#room').close();render();
+  guest=null;R=null;for(const k of Object.keys(RCV))delete RCV[k];document.title='Soundboard';$('#room').close();render();
 };
 $('#rjoin').onclick=()=>join($('#rcode').value);$('#mgo').onclick=()=>join($('#mcode').value);
+
+/* Bild eines Buttons an ein Handy im Raum schicken (die Bilder liegen nur am PC) */
+async function sendImg(cn,id){
+  if(!okId(id))return;
+  try{const b=await get(id);if(!b||b.size>800*1024)return;
+    const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
+    const ty=/^image\/(webp|jpeg|png)$/.test(b.type)?b.type:'image/jpeg';
+    if(cn.open)cn.send({t:'imgd',id,d:'data:'+ty+';base64,'+btoa(s)});
+  }catch{}
+}

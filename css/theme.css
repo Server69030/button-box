@@ -1,0 +1,110 @@
+/* ===== Neues Erscheinungsbild (überschreibt gezielt style.css) ===== */
+
+/* ---- Themes: jeweils mit zweiter Akzentfarbe (--ac2) ---- */
+:root{--ac2:#7c5cff;--r:16px}
+[data-theme=neon]{--ac2:#ff3d81}
+[data-theme=cyber]{--ac2:#00e5ff}
+[data-theme=retro]{--ac2:#ff6a00}
+[data-theme=light]{--ac2:#7c5cff}
+[data-theme=aurora]{--bg:#070914;--p:#10142b;--pd:#171c3a;--tx:#eef0ff;--mu:#8e95c4;--ln:#262d57;--ac2:#00e0c6}
+[data-theme=sunset]{--bg:#140a14;--p:#211021;--pd:#2c162c;--tx:#fff0f2;--mu:#c493a0;--ln:#4a2347;--ac2:#ff4d8d}
+[data-theme=forest]{--bg:#06110c;--p:#0d1c15;--pd:#13271d;--tx:#e8fff2;--mu:#7fb79a;--ln:#1f3d2e;--ac2:#7dff9b}
+[data-theme=mono]{--bg:#0b0b0b;--p:#151515;--pd:#1e1e1e;--tx:#f4f4f4;--mu:#8a8a8a;--ln:#2c2c2c;--ac2:#ffffff}
+
+/* ---- Hintergrund: langsam wandernde Lichter in Leucht- und Zweitfarbe ---- */
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;filter:blur(24px);
+  background:
+    radial-gradient(38% 38% at 18% 14%,color-mix(in srgb,var(--glow) 30%,transparent),transparent 72%),
+    radial-gradient(34% 34% at 86% 8%,color-mix(in srgb,var(--ac2) 24%,transparent),transparent 72%),
+    radial-gradient(44% 44% at 62% 100%,color-mix(in srgb,var(--glow) 16%,transparent),transparent 72%);
+  animation:drift 32s ease-in-out infinite alternate}
+[data-theme=light] body::before{opacity:.55}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.08)}}
+
+/* ---- Bedienelemente ---- */
+button,select,input{border-radius:11px}
+button{background:color-mix(in srgb,var(--pd) 88%,transparent);font-weight:550}
+button:hover{border-color:var(--glow);box-shadow:0 0 0 3px color-mix(in srgb,var(--glow) 18%,transparent)}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.tab.a,.tg.a{background:linear-gradient(135deg,var(--glow),color-mix(in srgb,var(--glow) 55%,var(--ac2)));color:#000;border-color:transparent;font-weight:700;
+  box-shadow:0 4px 18px color-mix(in srgb,var(--glow) 45%,transparent)}
+button.danger{color:#ff8f8f;border-color:color-mix(in srgb,#ff4d4d 40%,var(--ln))}
+button.danger:hover{background:#ff4d4d;color:#fff;border-color:#ff4d4d;box-shadow:0 0 18px #ff4d4d66}
+#menuBtn[aria-expanded=true]{border-color:var(--glow);color:var(--glow)}
+
+/* ---- Kopfzeile + Menü ---- */
+header{border-bottom:0;box-shadow:0 1px 0 var(--ln),0 14px 34px rgba(0,0,0,.28);
+  background:color-mix(in srgb,var(--p) 74%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.logo{background:linear-gradient(90deg,var(--glow),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+  filter:drop-shadow(0 0 10px color-mix(in srgb,var(--glow) 55%,transparent));font-weight:900;letter-spacing:.18em}
+.menu{position:absolute;right:12px;top:100%;margin-top:8px;width:min(430px,calc(100vw - 24px));padding:6px 16px 14px;border-radius:20px;z-index:30;
+  background:color-mix(in srgb,var(--p) 94%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid color-mix(in srgb,var(--glow) 35%,var(--ln));box-shadow:0 24px 70px #000c,inset 0 1px 0 rgba(255,255,255,.06);
+  animation:rise .16s ease both}
+.menu[hidden]{display:none}
+.menu section{padding:10px 0;border-bottom:1px solid var(--ln)}.menu section:last-child{border-bottom:0}
+.menu h4{margin:0 0 8px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu);font-weight:700}
+.menu .grp{flex-wrap:wrap}.menu .sz{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:12px}.menu .sz input{flex:1;max-width:210px}
+.menu .colr{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:12px;margin-left:auto}
+.menu .grp.wrap button{flex:1 1 40%}
+
+/* ---- Kategorien als Reiter ---- */
+.tabs{gap:4px;padding:14px 14px 6px}
+.tab{border-radius:12px;padding:7px 16px;font-weight:600;color:var(--mu)}
+.tab:hover{background:color-mix(in srgb,var(--pd) 80%,transparent);box-shadow:none}
+
+/* ---- Buttons ---- */
+.pad{border-radius:calc(var(--r) + 4px);font-weight:650;letter-spacing:.01em;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),linear-gradient(160deg,color-mix(in srgb,var(--pd) 86%,#fff 14%),var(--p));
+  border:1px solid color-mix(in srgb,var(--ln) 78%,#fff 22%);
+  box-shadow:0 6px 0 rgba(0,0,0,.30),0 16px 28px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -12px 20px rgba(0,0,0,.14)}
+.pad:hover{transform:translateY(-2px);border-color:var(--g,var(--glow));
+  box-shadow:0 8px 0 rgba(0,0,0,.30),0 18px 34px rgba(0,0,0,.34),0 0 24px color-mix(in srgb,var(--g,var(--glow)) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.2)}
+.pad:active{transform:translateY(4px) scale(.97);box-shadow:0 2px 0 rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+.pw[style*="--g:"] .pad{border-color:color-mix(in srgb,var(--g) 55%,var(--ln))}
+.pw[style*="--g:"] .pad::before{background:var(--g);opacity:.8}
+.pad::before{width:22px;height:4px;top:8px;border-radius:4px}
+.pad.on{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%),var(--g,var(--glow));color:#000;border-color:#fffb;
+  animation:padpulse .8s ease-in-out infinite alternate}
+.pad.on::before{background:#fff;box-shadow:0 0 10px #fff;opacity:1}
+@keyframes padpulse{
+  from{box-shadow:0 0 18px var(--g,var(--glow)),0 0 42px color-mix(in srgb,var(--g,var(--glow)) 40%,transparent),inset 0 0 18px #fff6}
+  to{box-shadow:0 0 30px var(--g,var(--glow)),0 0 84px color-mix(in srgb,var(--g,var(--glow)) 55%,transparent),inset 0 0 26px #fff8}}
+.pad.hasimg.on{background-image:linear-gradient(180deg,transparent 42%,rgba(0,0,0,.72)),var(--im,none);background-color:var(--g,var(--glow))}
+.pad.hasimg.nolabel.on{background-image:var(--im,none)}
+.pad.add{background:transparent;border-style:dashed;box-shadow:none}
+.pad.add:hover{transform:none;box-shadow:none}
+.pw{animation:rise .24s ease backwards}   /* nur vor dem Start: ein festgehaltener Endzustand würde das Ziehen im Raster blockieren */
+@keyframes rise{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ---- Regler im selben Stil ---- */
+.cb{border-radius:calc(var(--r) + 4px);
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 40%),linear-gradient(160deg,color-mix(in srgb,var(--pd) 86%,#fff 14%),var(--p));
+  box-shadow:0 6px 0 rgba(0,0,0,.30),0 16px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16)}
+.kv{stroke:var(--g,var(--glow));filter:drop-shadow(0 0 6px var(--g,var(--glow)))}
+
+/* ---- Dialoge ---- */
+dialog{border-radius:22px;background:color-mix(in srgb,var(--p) 94%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid color-mix(in srgb,var(--glow) 38%,var(--ln));box-shadow:0 30px 90px #000c,inset 0 1px 0 rgba(255,255,255,.06)}
+dialog::before{content:"";position:absolute;left:22px;right:22px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--glow),var(--ac2),transparent)}
+dialog[open]{animation:rise .18s ease both}
+dialog input:focus,dialog select:focus,input:focus,select:focus{border-color:var(--glow);box-shadow:0 0 0 3px color-mix(in srgb,var(--glow) 22%,transparent);outline:0}
+#toast{border-radius:14px;background:color-mix(in srgb,var(--p) 94%,transparent);backdrop-filter:blur(14px)}
+.fgrid.fedit{border:1px dashed color-mix(in srgb,var(--glow) 35%,var(--ln))}
+
+/* ---- Handy ---- */
+@media(max-width:700px){
+  header{padding:8px 10px;gap:6px 8px}
+  .logo{font-size:12px;letter-spacing:.12em}
+  .menu{left:8px;right:8px;width:auto}
+  .tabs{padding:10px 10px 4px}
+  .pad{font-size:12px}
+}
+
+/* ---- Rücksicht auf Nutzer, die weniger Bewegung wollen ---- */
+@media(prefers-reduced-motion:reduce){
+  body::before,.pad.on,.pw,.menu,dialog[open]{animation:none!important}
+  .pad,button{transition:none}
+}
+[data-theme=light]{--mu:#555b6c}   /* etwas dunkler: Nebenschrift auf Buttons erreichte nur 4,1:1 */

@@ -108,3 +108,50 @@ dialog .dc .dcl small{flex-basis:100%;color:var(--mu);margin-top:4px}
 #mobile .or{opacity:.6;font-size:.9em;letter-spacing:.2em;text-transform:uppercase}
 .mob button,.mob select{min-height:40px}
 .mob .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}.mob .tabs .tab,.mob .tabs button{flex:0 0 auto}
+
+/* ===== Formen, Bilder, Regler, freies Raster ===== */
+.pw{display:flex;min-width:0;min-height:0;position:relative}
+.pw>.pad{width:100%}
+.sh-rsq{border-radius:34%}.sh-circle{border-radius:50%}.sh-pill{border-radius:999px}
+.sh-hex{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);border-radius:0}
+.sh-oct{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);border-radius:0}
+.sh-dia{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border-radius:0}
+.sh-star{clip-path:polygon(50% 2%,61% 36%,98% 36%,68% 58%,79% 93%,50% 72%,21% 93%,32% 58%,2% 36%,39% 36%);border-radius:0}
+.sh-key{border-radius:12px;border-bottom-width:6px}
+.pad.sh-hex,.pad.sh-oct,.pad.sh-dia,.pad.sh-star{border:0}
+.pw:has(.pad.on){filter:drop-shadow(0 0 12px var(--g,var(--glow)))}      /* Leuchten auch bei ausgeschnittenen Formen */
+.pad.hasimg{background-image:linear-gradient(180deg,transparent 42%,rgba(0,0,0,.72)),var(--im,none);background-size:cover;background-position:center}
+.pad.hasimg.nolabel{background-image:var(--im,none)}
+.pad.hasimg b{text-shadow:0 1px 6px #000}
+.shapes{display:flex;flex-wrap:wrap;gap:8px}
+.shp{width:42px;height:42px;padding:0;background:var(--p,#2a2f3a);border:2px solid var(--ln,#3a4150)}
+.shp.a{border-color:var(--glow);background:var(--glow)}
+.shp.sh-hex,.shp.sh-oct,.shp.sh-dia,.shp.sh-star{border:0}
+
+/* Regler */
+.cb{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;min-width:0;border-radius:var(--r);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--pd) 90%,#fff 10%),var(--p));border:1px solid var(--ln);box-shadow:0 3px 0 rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07)}
+.cb .cn{font-size:12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb .cv{font-style:normal;font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
+.cb.slider input{width:100%;accent-color:var(--g,var(--glow));cursor:pointer;touch-action:pan-y}
+.cb.slider.vert input{writing-mode:vertical-lr;direction:rtl;height:100%;width:auto;flex:1;min-height:40px;touch-action:pan-x}
+.cb.knob{touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.kn{width:100%;max-width:88px;aspect-ratio:1;overflow:visible}
+.kn circle{fill:none;stroke-width:9;stroke-linecap:round}
+.kt{stroke:rgba(255,255,255,.12)}.kv{stroke:var(--g,var(--glow));filter:drop-shadow(0 0 4px var(--g,var(--glow)))}
+.kl{stroke:#fff;stroke-width:6;stroke-linecap:round}
+.edit .cb *{pointer-events:none}
+
+/* freies Raster */
+#grid{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fgrid{display:grid;grid-template-columns:repeat(var(--cols),var(--cell));grid-template-rows:repeat(var(--rows),var(--cell));gap:12px;width:max-content;position:relative;padding:2px}
+.fgrid .pw{width:100%;height:100%}.fgrid .pw>.pad,.fgrid .pw>.cb{height:100%;aspect-ratio:auto}
+.fgrid.fedit{background:
+  linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) -6px -6px/calc(var(--cell) + 12px) calc(var(--cell) + 12px),
+  linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) -6px -6px/calc(var(--cell) + 12px) calc(var(--cell) + 12px);border-radius:12px}
+.fedit .pw{touch-action:none;cursor:grab}
+.rz{position:absolute;right:2px;bottom:0;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;
+  background:rgba(0,0,0,.55);border-radius:8px 0 8px 0;cursor:nwse-resize;touch-action:none;z-index:3}
+#ebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px 0}
+#ebar[hidden]{display:none}#ebar .sp{flex:1}#ebar .lab{color:var(--mu);font-size:12px}#ebar b{min-width:1.4em;text-align:center}
+.ctlrow{margin-top:4px}
