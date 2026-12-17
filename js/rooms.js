@@ -18,11 +18,12 @@ function startHost(c){
   pr.on('open',()=>rinfo(`Raumcode: <b style="font-size:2em;color:var(--glow)">${c}</b><br>Link: ${location.origin+location.pathname}?room=${c}<br>Verbunden: <span id="cn">0</span><br><small>Diese Seite offen lassen – bei einem Neuladen ändert sich der Code.</small>`));
   pr.on('connection',cn=>{conns.push(cn);
     cn.on('open',count);      // Stand und Rechte gibt es erst nach der Anmeldung ('hi') des Geräts, siehe perm.js
-    cn.on('close',()=>{cn.hd?.forEach(releasePad);count()});   // bricht die Verbindung ab, werden gehaltene Tasten losgelassen
+    cn.on('close',()=>{cn.hd?.forEach(releasePad);zeroSticks(cn);count()});   // bricht die Verbindung ab, werden gehaltene Tasten losgelassen
     cn.on('data',m=>{if(m.t==='hi')return identify(cn,m);if(!allowed(cn,m))return;   // alles andere nur mit Recht für diese Seite
       if(m.t==='p'){const x=everyPad().find(y=>y.id===m.id);if(x){(cn.hd=cn.hd||new Set()).add(x.id);runPad(x,true)}}
       if(m.t==='pu'){cn.hd?.delete(m.id);releasePad(m.id)}
       if(m.t==='cv'){const c=findCtl(m.id);if(c)setCtl(c,m.v,{from:cn})}
+      if(m.t==='gv'){const c=findCtl(m.id);if(c&&c.k==='stick'){const cl=v=>Math.max(-1,Math.min(1,+v||0)),x=cl(m.x),y=cl(m.y);applyStick(c,x,y);cn.gs=cn.gs||new Map();if(x||y)cn.gs.set(c.id,c);else cn.gs.delete(c.id)}}
       if(m.t==='img')sendImg(cn,m.id);
       if(m.t==='spc')spotifyCmd(m,cn);
       if(m.t==='med')mediaCmd(m,cn);

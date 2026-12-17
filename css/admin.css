@@ -1,0 +1,27 @@
+/* Admin-Seite (Basis: style.css + theme.css) */
+header .back{color:var(--mu);text-decoration:none;font-size:13px;padding:6px 10px}header .back:hover{color:var(--tx)}
+#libName{max-width:260px}
+#msg{margin:10px 14px 0;padding:10px 14px;border-radius:12px;background:#1b1e25;border:1px solid #2c313c;font-size:13px}
+#msg.bad{border-color:#7a2f2f;color:#ff9c9c;background:#2a1414}#msg.ok{border-color:#2e6b3f;color:#9dffb4;background:#10261a}
+.adm{max-width:1100px;margin:0 auto;align-items:flex-start}
+.adm aside{width:240px;flex:none;position:sticky;top:76px}
+.adm h4{margin:4px 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+#packs{display:grid;gap:6px;margin-bottom:8px}
+.pk{display:flex;align-items:center;gap:8px;padding:8px 10px;text-align:left;width:100%;border-radius:12px}
+.pk.sel{border-color:var(--glow);background:color-mix(in srgb,var(--glow) 14%,var(--pd))}
+.pk i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--g,var(--glow))}.pk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk small{color:var(--mu)}
+.wide{width:100%}.hint{color:var(--mu);font-size:12px;line-height:1.5}
+.hint code{background:#0003;padding:1px 5px;border-radius:5px}
+#pack{flex:1;min-width:0}
+.card{padding:14px;border-radius:18px;border:1px solid var(--ln);background:color-mix(in srgb,var(--p) 80%,transparent);margin-bottom:14px}
+.card label{display:block;margin:10px 0 4px;font-size:12px;color:var(--mu)}.card input[type=text],.card textarea,.card input:not([type]){width:100%}
+.two{display:flex;gap:10px}.two>div{flex:1;min-width:0}.two input{width:100%}
+.cov{display:flex;align-items:center;gap:10px}.thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--pd);flex:none;display:flex;align-items:center;justify-content:center;color:var(--mu);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.snd{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--ln)}
+.snd .nm{flex:1;min-width:0}.snd input[type=color]{width:34px;height:30px;padding:0;flex:none}
+.snd button{padding:4px 8px;flex:none}.snd .thumb{width:34px;height:34px;border-radius:8px;font-size:11px}
+.snd.play .pl{background:var(--glow);color:#000}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar .sp{flex:1}
+.danger-t{color:#ff8f8f}
+@media(max-width:760px){.adm{flex-direction:column}.adm aside{width:100%;position:static}header{gap:6px}#libName{max-width:100%;flex:1 1 100%}.two{flex-direction:column;gap:0}}

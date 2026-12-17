@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="neon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Soundboard · Admin</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<header>
+  <span class="logo">◉ ADMIN · BIBLIOTHEK</span>
+  <input id="libName" placeholder="Name der Bibliothek" maxlength="60" title="Titel, den Besucher oben sehen">
+  <div class="sp"></div>
+  <button id="aLoad" title="Die aktuell veröffentlichte Bibliothek von dieser Webseite laden und weiterbearbeiten">⬇ Veröffentlichte laden</button>
+  <button id="aZip" title="Alles als ZIP: entpacken und den Ordner library/ ins Repository legen">📦 ZIP</button>
+  <button id="aPub" class="tab a">🚀 Veröffentlichen</button>
+  <a href="index.html" class="back">← Soundboard</a>
+</header>
+<div id="msg" hidden></div>
+<main class="adm">
+  <aside>
+    <h4>Packs</h4>
+    <div id="packs"></div>
+    <button id="addPack" class="wide">＋ Neues Pack</button>
+    <p class="hint" id="stats"></p>
+    <p class="hint">Ein Pack wird bei Besuchern zu einer Kategorie. Dein Entwurf liegt nur in diesem Browser, bis du ihn veröffentlichst.</p>
+  </aside>
+  <section id="pack"></section>
+</main>
+
+<dialog id="pub"><h3 style="margin:0">Auf GitHub veröffentlichen</h3>
+<p class="hint">Legt <code>library/</code> in deinem Repository an oder aktualisiert es, in <b>einem</b> Commit. Entfernte Sounds werden gelöscht.
+Du brauchst ein <b>Fine-grained Token</b> (GitHub → Settings → Developer settings → Personal access tokens) nur für dieses Repository mit der Berechtigung <b>Contents: Read and write</b>.
+Das Token bleibt im Arbeitsspeicher dieser Seite und wird nirgends gespeichert.</p>
+<div class="two"><div><label>Besitzer</label><input id="gOwner" placeholder="dein-name" autocomplete="off"></div><div><label>Repository</label><input id="gRepo" placeholder="soundboard" autocomplete="off"></div></div>
+<div class="two"><div><label>Branch</label><input id="gBranch" value="main" autocomplete="off"></div><div><label>Token</label><input id="gToken" type="password" placeholder="github_pat_…" autocomplete="off"></div></div>
+<div id="pubSt" class="hint"></div>
+<div style="display:flex;gap:8px;margin-top:14px"><button id="pubGo" class="tab a">Jetzt veröffentlichen</button><button id="pubCl">Schließen</button></div></dialog>
+
+<input type="file" id="fSounds" accept="audio/*" multiple hidden>
+<input type="file" id="fImg" accept="image/*" hidden>
+<div id="toast"></div>
+<script src="js/library.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

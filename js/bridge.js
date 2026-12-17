@@ -12,16 +12,17 @@ function brConnect(){
   brSt('Verbinde …');let ok=false,ws;
   try{ws=new WebSocket($('#wsu').value)}catch{brSt('✖ Ungültige Adresse');return}
   br=ws;
-  ws.onopen=()=>{ok=true;BRM=false;brSt('✔ verbunden',true);mediaPing()};
+  ws.onopen=()=>{ok=true;BRM=false;BRG=false;brSt('✔ verbunden',true);mediaPing();brs({t:'gm',m:typeof gpMode==='function'?gpMode():'x360'});if(typeof gpStatus==='function')gpStatus()};
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='set'){MS[m.p]=m.v;if(host)bc({t:'m',p:m.p,v:m.v})}
     if(m.t==='sets'){Object.assign(MS,m.d);if(host)bc({t:'ms',d:m.d})}
-    if(m.t==='caps'){BRM=!!m.media;mediaPing()}
+    if(m.t==='caps'){BRM=!!m.media;BRG=!!m.gamepad;mediaPing();if(typeof gpStatus==='function')gpStatus()}
+    if(m.t==='gperr'&&typeof toast==='function')toast('Gamepad: '+String(m.why).slice(0,200))
     if(m.t==='kind'){KIND=m.v;if(host)bc(m)}
     if(m.t==='lv'&&host)bc(m)};
   ws.onclose=async()=>{
     if(br!==ws)return;
-    BRM=false;mediaPing();
+    BRM=false;BRG=false;mediaPing();if(typeof gpStatus==='function')gpStatus();
     const st=await brPerm();
     brSt(st==='denied'
       ?'✖ Der Browser blockiert den Zugriff auf deinen PC. Schloss-Symbol neben der Adresse → Website-Einstellungen → „Lokales Netzwerk“ bzw. „Loopback“ auf Zulassen stellen.'

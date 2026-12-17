@@ -29,6 +29,9 @@ media.html, css/media.css      Medien-Seite (Medientasten des PCs: Play/Pause, W
 js/media/host.js, page.js      Medientasten: Weiterleitung am PC / Seite
 js/backup.js                   Backup und Übertragen (.sbxpack)
 js/items.js, js/gridedit.js    Formen, Bilder, Regler, freies Raster (Darstellung / Bearbeiten)
+js/gamepad.js                  Gamepad: virtueller Controller, Joystick, Vorlage
+admin.html, js/admin.js, css/admin.css   Admin-Seite für die öffentliche Bibliothek
+js/library.js, js/libui.js     Bibliothek: Format, Prüfung, ZIP / öffentliche Ansicht
 css/theme.css, js/menu.js      Erscheinungsbild (Themes, Glas-Optik, Animationen) und Menü der Kopfzeile
 sw.js, manifest.webmanifest, icons/   App-Installation und Offline-Betrieb
 tools/make-sw.py               erzeugt sw.js neu (nach dem Hinzufügen neuer Dateien ausführen)
@@ -244,3 +247,66 @@ Auf dem Handy ist das Raster waagerecht scrollbar.
 - **Hintergrund:** langsam wandernde Lichter. Wer in den System-Einstellungen „Bewegung reduzieren“ gewählt hat, bekommt keine Animationen.
 - Alle Farben und Formen stehen in `css/theme.css`. Dort kannst du eigene Themes ergänzen (Eintrag `[data-theme=name]` und im Menü
   `index.html` sowie in `js/backup.js` den Namen hinzufügen).
+
+## Konsolen und Gamepad (virtueller Controller)
+
+**Was geht, und was nicht:** PlayStation, Xbox und Switch haben keine offizielle Schnittstelle, über die ein Browser sie steuern könnte.
+Inoffizielle Nachbauten sind fragil, ändern sich ständig und können gegen die Konto-Regeln der Hersteller verstoßen. Deshalb gibt es sie hier nicht.
+Stattdessen meldet die Bridge am PC einen **virtuellen Controller** an. Den erkennen Spiele am PC **und** die offiziellen Streaming-Apps,
+mit denen du deine Konsole am PC bedienst:
+
+- **Xbox:** Xbox-App für Windows (Konsole streamen) oder Steam, Modus „Xbox 360“.
+- **PlayStation:** PlayStation Remote Play für PC, Modus „DualShock 4“.
+- **Switch:** keine Streaming-Möglichkeit ohne Zusatzhardware, also nicht unterstützt.
+- Außerdem funktioniert er in jedem PC-Spiel und mit Steam Link oder Moonlight.
+
+Dein Handy wird dadurch zum **Touch-Controller**: Im Raum drückst du die Tasten und bewegst die Joysticks, der PC reicht sie an die Konsole weiter.
+
+**Einrichtung (am PC, einmal):**
+
+1. `pip install vgamepad`. Unter Windows installiert das auch den Treiber **ViGEmBus** (die Installation fragt nach). Unter Linux wird `libevdev` genutzt.
+2. Bridge neu herunterladen und starten (Version 2026-12-15-a). Im Menü unter „PC-Verbindung“ steht dann „Virtueller Controller bereit“.
+3. Menü → **Virtueller Controller**: Xbox 360 oder DualShock 4 wählen.
+4. Im Bearbeiten-Modus auf **🎮 Gamepad-Vorlage** klicken: Es entsteht eine fertige Kategorie „Gamepad“ mit allen Tasten, Steuerkreuz,
+   Triggern, Start/Back/Home, L3/R3 und zwei Joysticks. Gerätetyp und Streaming-App musst du vorher gestartet haben.
+
+**Selbst bauen:** Im Button-Editor „**+ Gamepad-Taste**“ (kurz, halten, umschalten wie bei PC-Tasten). Als Regler gibt es **Gamepad-Trigger** (LT/RT analog)
+und den **Joystick** (2D, springt beim Loslassen in die Mitte).
+
+**Sicherheit:** Bricht die Verbindung ab, Stopp wird gedrückt oder die Bridge beendet, lässt sie alle Tasten los und zentriert die Sticks.
+Rechte pro Gerät und Kategorie gelten auch hier.
+
+**Ehrlich dazu:** Ich konnte das ohne echten Controller-Treiber nicht mit einer Konsole ausprobieren. Die Tastenbelegung und die Schnittstelle
+habe ich am Quelltext von `vgamepad` geprüft, die Logik mit einer Nachbildung getestet. Ob dein Spiel oder die Streaming-App den virtuellen Controller
+annimmt, hängt von deinem System ab. Die Latenz der Streaming-App kommt dazu.
+
+**Konsole mit Sound versorgen:** Willst du Soundboard-Sounds im Party-Chat einer Konsole abspielen, geht das über ein virtuelles Mikrofon
+(z. B. Voicemeeter, siehe Mixer-Seite) oder ein USB-Audio-Interface. Auch das braucht keine Konsolen-Schnittstelle.
+
+## Admin-Seite und öffentliche Bibliothek
+
+Du kannst Sounds, die du allen anbieten willst, als **Bibliothek** veröffentlichen. Besucher öffnen im Menü **📚 Bibliothek**, hören Sounds probe
+und übernehmen ganze Packs (werden zu einer neuen Kategorie) oder einzelne Sounds in ihr eigenes Soundboard. Die Sounds werden dabei auf das
+Gerät des Besuchers geladen und laufen danach auch offline. Das gilt für PC und Handy.
+
+**Die Admin-Seite** erreichst du unter `https://dein-name.github.io/dein-repo/admin.html`. Dort:
+
+1. **＋ Neues Pack** anlegen (Name, Beschreibung, Farbe, Titelbild).
+2. **＋ Sounds hinzufügen**: beliebig viele Audio-Dateien auf einmal, der Name kommt vom Dateinamen. Pro Sound lassen sich Name, Farbe und Bild ändern.
+   Sounds und Packs lassen sich umsortieren, löschen und probehören.
+3. Veröffentlichen, auf einem von zwei Wegen:
+   - **📦 ZIP:** lädt `library.zip` herunter. Entpacke sie so, dass der Ordner `library` neben `index.html` im Repository liegt
+     (auf GitHub: „Add file → Upload files“, Dateien bis 25 MB).
+   - **🚀 Veröffentlichen:** schreibt `library/` direkt in dein GitHub-Repository, in **einem** Commit (auch große Dateien). Entfernte Sounds werden gelöscht.
+     Du brauchst dafür ein **Fine-grained Token**: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained → nur dieses Repository,
+     Berechtigung **Contents: Read and write**. Das Token bleibt im Arbeitsspeicher der Seite und wird nirgends gespeichert; nach dem Veröffentlichen wird das Feld geleert.
+   GitHub Pages braucht danach ein bis zwei Minuten.
+4. **⬇ Veröffentlichte laden** holt die online stehende Bibliothek zurück in den Entwurf, zum Beispiel auf einem anderen Gerät.
+
+**Wichtig zur Sicherheit:** Eine statische Webseite hat keinen Server, deshalb gibt es kein Passwort. Jeder kann `admin.html` öffnen und sich eine eigene Bibliothek
+zusammenklicken, aber **nur wer ein Token mit Schreibrecht auf dein Repository hat, kann etwas veröffentlichen**. Das Token ist also die eigentliche Sperre. Gib es nie weiter.
+Der Entwurf liegt nur in dem Browser, in dem du ihn baust.
+
+**Format** (`library/index.json`, falls du es von Hand pflegen willst): `{"v":1,"name":"…","packs":[{"id","name","desc","color","cover","sounds":[{"id","name","file","img","color"}]}]}`.
+Dateipfade sind `files/<name>.<mp3|wav|ogg|m4a|aac|flac|webm|opus>` für Sounds und `.webp/.jpg/.png` für Bilder, relativ zu `library/`.
+Die Seite prüft die Datei beim Laden streng (nur diese Pfade, begrenzte Längen und Mengen), damit auch eine manipulierte Datei nichts anrichten kann.

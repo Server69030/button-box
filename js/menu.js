@@ -4,4 +4,4 @@ function setMenu(open){_menu.hidden=!open;_mbtn.setAttribute('aria-expanded',ope
 _mbtn.onclick=e=>{e.stopPropagation();setMenu(_menu.hidden)};
 addEventListener('click',e=>{if(!_menu.hidden&&!_menu.contains(e.target)&&e.target!==_mbtn)setMenu(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!_menu.hidden){setMenu(false);_mbtn.focus()}});
-_menu.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='size'&&['bkBtn','mixBtn','ctlBtn','spBtn','muBtn','meBtn','brBtn'].includes(b.id))setMenu(false)});   // nach einer Auswahl zuklappen
+_menu.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='size'&&['bkBtn','libBtn','mixBtn','ctlBtn','spBtn','muBtn','meBtn','brBtn'].includes(b.id))setMenu(false)});   // nach einer Auswahl zuklappen

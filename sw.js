@@ -1,9 +1,11 @@
 /* Service Worker: macht das Soundboard installierbar und offline nutzbar.
    Zuerst wird immer aus dem Netz geladen (so kommen Updates sofort an); nur ohne Netz kommt die gespeicherte Kopie. */
-const VERSION = 'sbx-dece33b60a';
+const VERSION = 'sbx-76d0569286';
 const CORE = [
   "./",
+  "admin.html",
   "controller.html",
+  "css/admin.css",
   "css/common.css",
   "css/controller.css",
   "css/media.css",
@@ -17,6 +19,7 @@ const CORE = [
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
   "index.html",
+  "js/admin.js",
   "js/audio.js",
   "js/backup.js",
   "js/bridge.js",
@@ -26,9 +29,12 @@ const CORE = [
   "js/common/peer.js",
   "js/controller/controller.js",
   "js/editor.js",
+  "js/gamepad.js",
   "js/gridedit.js",
   "js/items.js",
   "js/keyboard.js",
+  "js/library.js",
+  "js/libui.js",
   "js/main.js",
   "js/media/host.js",
   "js/media/page.js",

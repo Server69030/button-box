@@ -72,6 +72,8 @@ const CTL_T={
   spotify:{n:'Spotify-Lautstärke',min:0,max:100,def:50,u:'%',pc:1},
   midi:{n:'MIDI-Regler (Control Change)',min:0,max:127,def:0,u:'',pc:1},
   vm:{n:'Voicemeeter-Parameter',min:-60,max:12,def:0,u:' dB',pc:1},
+  gtrig:{n:'Gamepad-Trigger (LT/RT, analog)',min:0,max:100,def:0,u:'%',pc:1},
+  gstick:{n:'Gamepad-Joystick (2D)',min:0,max:100,def:0,u:'',pc:1},
 };
 const VM_PROPS={gain:['Lautstärke (Gain)',-60,12,0,' dB'],pan_x:['Pan links/rechts',-0.5,0.5,0,''],pan_y:['Pan vorn/hinten',-0.5,0.5,0,''],comp:['Kompressor',0,10,0,''],gate:['Gate',0,10,0,''],denoiser:['Rauschfilter',0,10,0,''],eqgain1:['EQ Bass',-12,12,0,' dB'],eqgain2:['EQ Mitten',-12,12,0,' dB'],eqgain3:['EQ Höhen',-12,12,0,' dB']};
 let CV={};try{CV=JSON.parse(localStorage.sbxCV)||{}}catch{}
@@ -93,6 +95,7 @@ function applyCtl(c,v){
   else if(c.tg==='spotify'){if(typeof spotifyCmd==='function')spotifyCmd({a:'vol',v:Math.round(v)},null)}
   else if(c.tg==='midi')brs({t:'cc',n:Math.round(+tp.cc)||0,ch:Math.round(+tp.ch)||1,v:Math.round(Math.min(127,Math.max(0,v)))});
   else if(c.tg==='vm'&&tp.p)brs({t:'set',p:tp.p,v:Math.round(v*100)/100});
+  else if(c.tg==='gtrig')brs({t:'gt',s:tp.s==='R'?'R':'L',v:v/100});
 }
 const LOCAL_T=['master','cat','rate','pad'];
 function applyAllCtls(){allCtls(S).forEach(c=>{if(LOCAL_T.includes(c.tg))applyCtl(c,cvGet(c))})}   // beim Start nur Audio-Regler setzen, nichts am PC verstellen
@@ -132,10 +135,10 @@ function padHTML(p,free){
     +(p.nl?'':'<b>'+esc(p.n)+'</b>')+'<i>'+esc(badge(p))+'</i></button>'+(edit&&free?'<span class="rz" data-rz>◢</span>':'')+'</div>';
 }
 function ctlHTML(c,free){
-  const s=span(c),v=cvGet(c),knob=c.k==='knob';
-  const inner=knob?knobHTML(c,v):'<b class="cn">'+esc(c.n)+'</b><input type="range" class="cs" min="'+c.min+'" max="'+c.max+'" step="'+stepOf(c)+'" value="'+v+'"><i class="cv">'+esc(fmtV(c,v))+'</i>';
+  const s=span(c),v=cvGet(c),knob=c.k==='knob',stick=c.k==='stick';
+  const inner=stick?'<div class="sbase"><div class="spuck"></div></div><b class="cn">'+esc(c.n)+'</b>':knob?knobHTML(c,v):'<b class="cn">'+esc(c.n)+'</b><input type="range" class="cs" min="'+c.min+'" max="'+c.max+'" step="'+stepOf(c)+'" value="'+v+'"><i class="cv">'+esc(fmtV(c,v))+'</i>';
   return '<div class="pw ctl" data-iid="'+esc(c.id)+'" style="'+posStyle(c,free)+(c.c?'--g:'+esc(c.c)+';':'')+'">'
-    +'<div class="cb '+(knob?'knob':'slider'+(s.h>s.w?' vert':''))+'" data-cid="'+esc(c.id)+'"'+(free?'':' style="aspect-ratio:'+s.w+'/'+s.h+'"')+'>'+inner+'</div>'
+    +'<div class="cb '+(stick?'stick':knob?'knob':'slider'+(s.h>s.w?' vert':''))+'" data-cid="'+esc(c.id)+'"'+(free?'':' style="aspect-ratio:'+s.w+'/'+s.h+'"')+'>'+inner+'</div>'
     +(edit&&free?'<span class="rz" data-rz>◢</span>':'')+'</div>';
 }
 function gridHTML(){

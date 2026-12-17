@@ -155,3 +155,11 @@ dialog .dc .dcl small{flex-basis:100%;color:var(--mu);margin-top:4px}
 #ebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px 0}
 #ebar[hidden]{display:none}#ebar .sp{flex:1}#ebar .lab{color:var(--mu);font-size:12px}#ebar b{min-width:1.4em;text-align:center}
 .ctlrow{margin-top:4px}
+
+/* Joystick-Regler (Gamepad) */
+.cb.stick{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.sbase{position:relative;width:min(100%,86%);aspect-ratio:1;border-radius:50%;max-height:calc(100% - 22px);
+  background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.10),rgba(0,0,0,.28));border:2px solid var(--ln);box-shadow:inset 0 4px 14px rgba(0,0,0,.45)}
+.spuck{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;transition:transform .12s ease-out;
+  background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--g,var(--glow)) 55%,#fff),var(--g,var(--glow)));box-shadow:0 4px 10px rgba(0,0,0,.5),0 0 16px color-mix(in srgb,var(--g,var(--glow)) 50%,transparent)}
+.cb.stick:active .spuck{transition:none}

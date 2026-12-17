@@ -32,9 +32,11 @@
     <div class="grp"><select id="theme" title="Design"><option value="neon">Neon</option><option value="cyber">Cyber</option><option value="aurora">Aurora</option><option value="sunset">Sunset</option><option value="forest">Forest</option><option value="mono">Mono</option><option value="retro">Retro</option><option value="light">Hell</option></select>
     <label class="colr" title="Leuchtfarbe">Leuchtfarbe <input type="color" id="glow"></label></div>
   </section>
-  <section><h4>Daten</h4><div class="grp"><button id="bkBtn" title="Sounds und Layout sichern oder auf ein anderes Gerät übertragen">💾 Backup</button></div></section>
+  <section><h4>Daten</h4><div class="grp"><button id="libBtn" class="edc" title="Sounds und Packs des Betreibers ansehen und übernehmen">📚 Bibliothek</button><button id="bkBtn" title="Sounds und Layout sichern oder auf ein anderes Gerät übertragen">💾 Backup</button></div></section>
   <section><h4>Weitere Seiten</h4><div class="grp wrap"><button class="rm" id="mixBtn">🎚 Mixer</button><button class="rm" id="ctlBtn">🎛 Controller</button><button id="spBtn">🥁 Sampler</button><button class="rm" id="muBtn">🎵 Spotify</button><button class="rm" id="meBtn">⏯ Medien</button></div></section>
-  <section class="pc"><h4>PC-Verbindung</h4><div class="grp"><button class="pc" id="brBtn">⚙ Bridge <span id="brd">○</span></button></div></section>
+  <section class="pc"><h4>PC-Verbindung</h4><div class="grp"><button class="pc" id="brBtn">⚙ Bridge <span id="brd">○</span></button></div>
+    <label class="sz" style="margin-top:8px" title="Als welcher Controller sich das Soundboard am PC meldet">Virtueller Controller <select id="gpMode"><option value="x360">Xbox 360 (Xbox-App, Steam, PC-Spiele)</option><option value="ds4">DualShock 4 (PlayStation Remote Play)</option></select></label>
+    <small id="gpSt" style="color:var(--mu)"></small></section>
 </div>
 </header>
 <div class="tabs" id="tabs"></div>
@@ -47,7 +49,7 @@
 <label>Name</label><input id="en">
 <label>Aktionen (Sounds und PC-Tasten)</label>
 <div id="acts"></div>
-<div style="display:flex;gap:6px"><button id="aS">+ Sound</button><button id="aK" class="pc">+ PC-Taste</button></div>
+<div style="display:flex;gap:6px"><button id="aS">+ Sound</button><button id="aK" class="pc">+ PC-Taste</button><button id="aG" class="pc">+ Gamepad-Taste</button></div>
 <label>Ausführung bei mehreren Aktionen</label>
 <select id="em"><option value="par">Alle gleichzeitig</option><option value="seq">Nacheinander</option></select>
 <div class="pc"><label>MIDI-Note 0–127 (leer = automatisch)</label><input type="number" id="emn" min="0" max="127"></div>
@@ -61,7 +63,7 @@
 
 <dialog id="ced"><h3 style="margin:0">Regler bearbeiten</h3>
 <label>Name</label><input id="cdn">
-<label>Art</label><select id="cdk"><option value="slider">Schieberegler</option><option value="knob">Drehregler</option></select>
+<label>Art</label><select id="cdk"><option value="slider">Schieberegler</option><option value="knob">Drehregler</option><option value="stick">Joystick (2D, für Gamepad)</option></select>
 <label>Steuert</label><select id="cdt"></select>
 <div id="cdp"></div>
 <div style="display:flex;gap:8px"><div style="flex:1"><label>Minimum</label><input type="number" id="cdmin" step="any"></div><div style="flex:1"><label>Maximum</label><input type="number" id="cdmax" step="any"></div><div style="flex:1"><label>Startwert</label><input type="number" id="cddef" step="any"></div></div>
@@ -77,6 +79,12 @@
 <label>Raum beitreten</label><input id="rcode" maxlength="7" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Code" style="text-transform:uppercase"><button id="rjoin" style="margin-top:8px">Beitreten</button>
 <div><button id="rleave" style="display:none;margin-top:12px">Raum verlassen und eigenes Soundboard nutzen</button></div>
 <div><button id="rcl" style="margin-top:12px">Schließen</button></div></dialog>
+
+<dialog id="lib" style="width:min(640px,94vw)"><h3 style="margin:0"><span id="libt">Bibliothek</span></h3>
+<input id="libq" placeholder="Suchen …" style="margin:10px 0;width:100%">
+<div id="libst" style="opacity:.8;font-size:.9em;min-height:1.2em"></div>
+<div id="libl"></div>
+<div><button id="libcl" style="margin-top:12px">Schließen</button></div></dialog>
 
 <dialog id="bk"><h3 style="margin:0">Backup und Übertragen</h3>
 <p style="font-size:.9em;opacity:.85;line-height:1.5">Alles (Buttons, Kategorien, Sounds) wird in <b>eine Datei</b> gepackt. So bringst du dein Soundboard vom PC aufs Handy oder zurück, oder sicherst es. Die Datei kannst du per AirDrop, Cloud oder Kabel verschicken.</p>
@@ -105,9 +113,12 @@
 <script src="js/ui.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/upload.js"></script>
+<script src="js/library.js"></script>
+<script src="js/libui.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/items.js"></script>
 <script src="js/gridedit.js"></script>
+<script src="js/gamepad.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/keyboard.js"></script>
 <script src="js/mixer.js"></script>

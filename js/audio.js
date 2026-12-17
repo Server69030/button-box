@@ -32,6 +32,7 @@ const holdW={},latch={},pressed={};
 const kd=a=>brs({t:'kd',code:a.k,k:lbl(a.k)}),ku=a=>brs({t:'ku',code:a.k,k:lbl(a.k)});
 const tap=async a=>{brs({t:'key',code:a.k,k:lbl(a.k),hold:a.h||60});await sleep((a.h||60)+60)};
 const act=async(a,p,canHold)=>{
+  if(a.y==='g')return gpAct(a,p,canHold);
   if(a.y!=='k')return snd(a,p);
   if(!a.k)return;
   if(a.hm==='hold'&&canHold&&pressed[p.id]){      // Taste bleibt unten, bis der Button losgelassen wird

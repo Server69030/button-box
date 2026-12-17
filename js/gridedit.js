@@ -6,7 +6,7 @@ function renderBar(){
   const b=$('#ebar');if(!b)return;
   if(!edit||guest){b.innerHTML='';b.hidden=true;return}
   const c=cat();b.hidden=false;
-  b.innerHTML='<button data-b="pad">＋ Button</button><button data-b="slider">＋ Schieberegler</button><button data-b="knob">＋ Drehregler</button><span class="sp"></span>'
+  b.innerHTML='<button data-b="pad">＋ Button</button><button data-b="slider">＋ Schieberegler</button><button data-b="knob">＋ Drehregler</button><button data-b="gptpl" class="pc" title="Fertiger Controller: Tasten, Steuerkreuz, Trigger und zwei Joysticks">🎮 Gamepad-Vorlage</button><span class="sp"></span>'
     +(c.free?'<span class="lab">Spalten</span><button data-b="cm" title="Weniger Spalten">−</button><b>'+c.free.cols+'</b><button data-b="cp" title="Mehr Spalten">+</button><button data-b="flow" title="Zurück zu automatischen Reihen">☰ Reihen-Ansicht</button>'
       :'<button data-b="free" title="Buttons und Regler frei auf einem Raster anordnen">▦ Freies Raster</button>');
 }
@@ -18,6 +18,7 @@ $('#ebar').addEventListener('click',e=>{
     const T=CTL_T.master,x={id:uid(),t:'ctl',k,n:k==='knob'?'Regler':'Lautstärke',tg:'master',tp:{},min:T.min,max:T.max,def:T.def,gw:k==='knob'?1:2,gh:1};
     (c.ctls=c.ctls||[]).push(x);placeNew(c,x);save();render();return openCtl(x);
   }
+  else if(k==='gptpl'){addGamepadTemplate();return}
   else if(k==='free')toFree(c);
   else if(k==='flow')toRows(c);
   else if(k==='cp'){c.free.cols=Math.min(16,c.free.cols+1)}
@@ -74,6 +75,7 @@ function ctlParamsHTML(tg,tp){
   tp=tp||{};
   if(tg==='cat')return '<label>Kategorie</label><select id="cdp1">'+S.decks.flatMap(d=>d.cats.map(c=>_opt(c.id,d.name+' › '+c.name,tp.cat))).join('')+'</select>';
   if(tg==='pad')return '<label>Button</label><select id="cdp1">'+S.decks.flatMap(d=>d.cats.flatMap(c=>c.rows.flat().map(p=>_opt(p.id,c.name+' › '+p.n,tp.pad)))).join('')+'</select>';
+  if(tg==='gtrig'||tg==='gstick')return '<label>Seite</label><select id="cdp1">'+_opt('L','Links (L)',tp.s||'L')+_opt('R','Rechts (R)',tp.s)+'</select>';
   if(tg==='midi')return '<div style="display:flex;gap:8px"><div style="flex:1"><label>Controller-Nr. (CC 0–127)</label><input type="number" id="cdp1" min="0" max="127" value="'+(tp.cc??1)+'"></div><div style="flex:1"><label>Kanal 1–16</label><input type="number" id="cdp2" min="1" max="16" value="'+(tp.ch??1)+'"></div></div>';
   if(tg==='vm'){const m=/^([sb])(\d)\.(\w+)$/.exec(tp.p||'')||['','s','0','gain'];
     return '<div style="display:flex;gap:8px"><div style="flex:1"><label>Art</label><select id="cdp1">'+_opt('s','Eingang (Strip)',m[1])+_opt('b','Ausgang (Bus)',m[1])+'</select></div><div style="flex:1"><label>Nummer</label><select id="cdp2">'+[0,1,2,3,4,5,6,7].map(n=>_opt(n,n+1,m[2])).join('')+'</select></div></div>'
@@ -83,6 +85,7 @@ function ctlParamsHTML(tg,tp){
 function readCtlParams(tg){
   const v=i=>{const e=document.getElementById('cdp'+i);return e?e.value:''};
   if(tg==='cat')return{cat:v(1)};if(tg==='pad')return{pad:v(1)};
+  if(tg==='gtrig'||tg==='gstick')return{s:v(1)==='R'?'R':'L'};
   if(tg==='midi')return{cc:Math.min(127,Math.max(0,Math.round(+v(1)||0))),ch:Math.min(16,Math.max(1,Math.round(+v(2)||1)))};
   if(tg==='vm')return{p:v(1)+v(2)+'.'+v(3)};
   return{};
@@ -100,7 +103,8 @@ function openCtl(c){
   $('#cdgw').innerHTML=_sizes(span(c).w);$('#cdgh').innerHTML=_sizes(span(c).h);
   $('#ced').showModal();
 }
-$('#cdt').onchange=e=>{const tg=e.target.value;$('#cdp').innerHTML=ctlParamsHTML(tg,{});const d=ctlDefaults(tg,{});$('#cdmin').value=d.min;$('#cdmax').value=d.max;$('#cddef').value=d.def};
+$('#cdk').onchange=e=>{if(e.target.value==='stick'&&$('#cdt').value!=='gstick'){$('#cdt').value='gstick';$('#cdt').dispatchEvent(new Event('change'))}};
+$('#cdt').onchange=e=>{const tg=e.target.value;if(tg==='gstick')$('#cdk').value='stick';else if($('#cdk').value==='stick')$('#cdk').value='slider';$('#cdp').innerHTML=ctlParamsHTML(tg,{});const d=ctlDefaults(tg,{});$('#cdmin').value=d.min;$('#cdmax').value=d.max;$('#cddef').value=d.def};
 $('#cdp').onchange=e=>{if($('#cdt').value==='vm'){const d=ctlDefaults('vm',readCtlParams('vm'));$('#cdmin').value=d.min;$('#cdmax').value=d.max;$('#cddef').value=d.def}};
 $('#cdcc').onclick=()=>$('#cdc').dataset.none='1';
 $('#cdcl').onclick=()=>$('#ced').close();
@@ -111,7 +115,8 @@ $('#cdok').onclick=()=>{
   const tp=readCtlParams(tg);
   if((tg==='cat'&&!tp.cat)||(tg==='pad'&&!tp.pad))return toast('Bitte wähle aus, was der Regler steuern soll.');
   const c=_ctl,def=Math.min(max,Math.max(min,Number.isFinite(+$('#cddef').value)?+$('#cddef').value:min));
-  Object.assign(c,{n:$('#cdn').value.trim()||'Regler',k:$('#cdk').value,tg,tp,min,max,def,gw:+$('#cdgw').value,gh:+$('#cdgh').value});
+  const kind=tg==='gstick'?'stick':($('#cdk').value==='stick'?'slider':$('#cdk').value);
+  Object.assign(c,{n:$('#cdn').value.trim()||'Regler',k:kind,tg,tp,min,max,def,gw:+$('#cdgw').value,gh:+$('#cdgh').value});
   if($('#cdc').dataset.none==='1'){delete c.c}else c.c=$('#cdc').value;$('#cdc').dataset.none='';
   delete CV[c.id];refit(cat(),c);saveCV();applyCtl(c,cvGet(c));$('#ced').close();save();render();
 };

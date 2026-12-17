@@ -15,6 +15,7 @@ const _str=(v,n=80)=>String(v??'').slice(0,n),_num=(v,a,b,d)=>Number.isFinite(+v
 const _col=v=>/^#[0-9a-f]{3,8}$/i.test(String(v))?String(v):'';
 function cleanAction(a){
   if(!a||!okId(a.id))throw new Error('Die Backup-Datei ist beschädigt.');
+  if(a.y==='g'){if(!GP_NAMES.includes(a.b))throw new Error('Die Backup-Datei ist beschädigt.');return{id:a.id,y:'g',b:a.b,h:_num(a.h,10,5000,60),hm:['ms','hold','tog'].includes(a.hm)?a.hm:'ms'}}
   if(a.y==='k')return{id:a.id,y:'k',k:/^[A-Za-z0-9]{0,20}$/.test(a.k||'')?(a.k||''):'',h:_num(a.h,10,5000,60),hm:['ms','hold','tog'].includes(a.hm)?a.hm:'ms'};
   return{id:a.id,y:'s',v:_num(a.v,0,2,1),f:_str(a.f,120)};
 }
@@ -27,7 +28,7 @@ function cleanPad(p){
   if(SHAPE_IDS.includes(p.sh))o.sh=p.sh;if(p.nl)o.nl=true;if(p.img){if(!okId(p.img))throw new Error('Die Backup-Datei ist beschädigt.');o.img=p.img}
   return o;
 }
-const CTL_TG=['master','cat','pad','rate','spotify','midi','vm'];
+const CTL_TG=['master','cat','pad','rate','spotify','midi','vm','gtrig','gstick'];
 function cleanCtl(x){
   if(!x||!okId(x.id)||!CTL_TG.includes(x.tg))throw new Error('Die Backup-Datei ist beschädigt.');
   const tp=x.tp&&typeof x.tp==='object'?x.tp:{},T=CTL_T[x.tg],min=_num(x.min,-1000,1000,T.min);let max=_num(x.max,-1000,1000,T.max);if(!(max>min))max=min+1;
@@ -35,8 +36,9 @@ function cleanCtl(x){
   if(x.tg==='cat'){if(!okId(tp.cat))throw new Error('Die Backup-Datei ist beschädigt.');t.cat=tp.cat}
   if(x.tg==='pad'){if(!okId(tp.pad))throw new Error('Die Backup-Datei ist beschädigt.');t.pad=tp.pad}
   if(x.tg==='midi'){t.cc=Math.round(_num(tp.cc,0,127,1));t.ch=Math.round(_num(tp.ch,1,16,1))}
+  if(x.tg==='gtrig'||x.tg==='gstick')t.s=tp.s==='R'?'R':'L';
   if(x.tg==='vm'){if(!/^[sb][0-7]\.(gain|pan_x|pan_y|comp|gate|denoiser|eqgain1|eqgain2|eqgain3)$/.test(tp.p||''))throw new Error('Die Backup-Datei ist beschädigt.');t.p=tp.p}
-  const o={id:x.id,t:'ctl',k:x.k==='knob'?'knob':'slider',n:_str(x.n,40)||'Regler',tg:x.tg,tp:t,min,max,def:_num(x.def,min,max,min),..._pos(x)};
+  const o={id:x.id,t:'ctl',k:x.k==='stick'&&x.tg==='gstick'?'stick':x.k==='knob'?'knob':'slider',n:_str(x.n,40)||'Regler',tg:x.tg,tp:t,min,max,def:_num(x.def,min,max,min),..._pos(x)};
   if(_col(x.c))o.c=_col(x.c);return o;
 }
 function cleanLayout(l){

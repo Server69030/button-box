@@ -1,7 +1,7 @@
 /* Darstellung: Decks, Kategorien, Reihen, Buttons, Design */
 const LB={KeyY:'Z',KeyZ:'Y',Minus:'ß',Equal:'´',BracketLeft:'Ü',BracketRight:'+',Semicolon:'Ö',Quote:'Ä',Backslash:'#',Backquote:'^',IntlBackslash:'<',Slash:'-',Comma:',',Period:'.',Escape:'Esc',Backspace:'⌫',Enter:'⏎',Space:'Leertaste',ShiftLeft:'⇧',ShiftRight:'⇧',ControlLeft:'Strg',ControlRight:'Strg',AltLeft:'Alt',AltRight:'AltGr',MetaLeft:'⊞',CapsLock:'⇪',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',NumpadAdd:'N+',NumpadSubtract:'N-',NumpadMultiply:'N*',NumpadDivide:'N/',NumpadEnter:'N⏎',NumpadDecimal:'N,'};
 const lbl=c=>c?(LB[c]||c.replace(/^(Key|Digit)/,'').replace('Numpad','N')):'–';
-const badge=p=>{const k=p.a.filter(a=>a.y==='k').map(a=>lbl(a.k)+(a.hm==='hold'?'↧':a.hm==='tog'?'⇅':'')).join(p.m==='seq'?'›':'+'),s=p.a.filter(a=>a.y==='s').length;return(s?'🔊'+(s>1?s:''):'')+(k?' ⌨ '+k:'')+(p.a.length>1?(p.m==='seq'?' ⇢':' ⇉'):'')};
+const badge=p=>{const k=p.a.filter(a=>a.y==='k').map(a=>lbl(a.k)+(a.hm==='hold'?'↧':a.hm==='tog'?'⇅':'')).join(p.m==='seq'?'›':'+'),s=p.a.filter(a=>a.y==='s').length;const g=p.a.filter(a=>a.y==='g').map(a=>(GP_SHORT[a.b]||a.b)+(a.hm==='hold'?'↧':a.hm==='tog'?'⇅':'')).join(p.m==='seq'?'›':'+');return(s?'🔊'+(s>1?s:''):'')+(k?' ⌨ '+k:'')+(g?' 🎮 '+g:'')+(p.a.length>1?(p.m==='seq'?' ⇢':' ⇉'):'')};
 function render(){
   if(guest&&edit){edit=false;$('#editBtn').classList.remove('a')}   // als Raum-Gast gibt es nichts zu bearbeiten
   document.body.classList.toggle('remote',!!guest);

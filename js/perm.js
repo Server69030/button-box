@@ -1,5 +1,5 @@
 /* Geräte-Rechte (Host am PC): welches Gerät darf welches Panel benutzen */
-const SCOPE={sb:['p','pu','x','cv','img'],ct:['p','pu','m','x','cv','img'],mx:['m'],sp:[],mu:['spc'],me:['med']};   // Nachrichten, die ein Panel überhaupt senden darf
+const SCOPE={sb:['p','pu','x','cv','gv','img'],ct:['p','pu','m','x','cv','gv','img'],mx:['m'],sp:[],mu:['spc'],me:['med']};   // Nachrichten, die ein Panel überhaupt senden darf
 let PERM=null;try{PERM=JSON.parse(localStorage.sbxPerm)}catch{}
 PERM=PERM||{};PERM.def=PERM.def||{sb:1,mx:1,ct:1,sp:1};PERM.dev=PERM.dev||{};
 /* Panels, die es beim letzten Speichern noch nicht gab (z. B. Spotify): Neue Geräte bekommen den Standard.
@@ -18,7 +18,7 @@ const catOk=(cn,catId)=>{const d=PERM.dev[cn.dev];return !!d&&(!d.cats||!!d.cats
 const allowed=(cn,m)=>{
   if(!cn.ok||!(SCOPE[cn.panel]||[]).includes(m.t))return false;
   if(m.t==='p')return catOk(cn,padCat(m.id));
-  if(m.t==='cv')return catOk(cn,ctlCat(m.id));                 // Regler: Kategorie des Reglers muss freigegeben sein
+  if(m.t==='cv'||m.t==='gv')return catOk(cn,ctlCat(m.id));                 // Regler: Kategorie des Reglers muss freigegeben sein
   if(m.t==='img')return imgOk(cn,m.id);                        // Bilder: nur solche, die das Gerät auf seinen Buttons sieht
   return true};
 function imgOk(cn,id){return viewFor(cn).decks.some(d=>d.cats.some(c=>c.rows.some(r=>r.some(p=>p.img===id))))}
@@ -40,7 +40,7 @@ function sendAccess(cn){
   if(cn.ok&&!was&&cn.panel==='mu'&&typeof spSend==='function'){spSend(cn);spSoon(300)}
   if(cn.ok&&!was&&cn.panel==='me'&&typeof mediaPush==='function')mediaPush(cn);
   if(cn.ok&&!was){sendLayout(cn);if(['sb','mx','ct'].includes(cn.panel)){if(KIND)cn.send({t:'kind',v:KIND});Object.entries(MS).forEach(([k,v])=>cn.send({t:'m',p:k,v}))}}
-  if(!cn.ok&&was){cn.hd?.forEach(releasePad);cn.hd=null}          // Rechte entzogen: gehaltene Tasten loslassen
+  if(!cn.ok&&was){cn.hd?.forEach(releasePad);cn.hd=null;zeroSticks(cn)}          // Rechte entzogen: gehaltene Tasten loslassen
 }
 
 /* Erste Nachricht eines Geräts ('hi'): erkennen oder neu anlegen (mit den Standardrechten für neue Geräte) */

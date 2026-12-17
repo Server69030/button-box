@@ -3,7 +3,7 @@
 # Start: python soundboard_bridge.py [banana|potato|basic]
 import asyncio, json, math, re, sys
 import websockets
-BRIDGE_VERSION = '2026-12-14-a'
+BRIDGE_VERSION = '2026-12-15-a'
 print('Soundboard-Bridge', BRIDGE_VERSION)
 from pynput.keyboard import Controller, Key
 
@@ -31,6 +31,105 @@ SPECIAL = {'Enter': Key.enter, 'NumpadEnter': Key.enter, 'Space': Key.space, 'Ta
            'MetaLeft': Key.cmd, 'CapsLock': Key.caps_lock}
 for i in range(1, 13):
     SPECIAL['F%d' % i] = getattr(Key, 'f%d' % i)
+# ---- Virtueller Controller (optional: pip install vgamepad; Windows braucht den ViGEmBus-Treiber) ----
+# Spiele am PC und Streaming-Apps (Xbox-App, PlayStation Remote Play, Steam Link) erkennen ihn wie einen echten Controller.
+try:
+    import vgamepad as vg
+    GAMEPAD_OK = True
+except Exception:
+    vg = None
+    GAMEPAD_OK = False
+
+GP = {'pad': None, 'mode': 'x360', 'fail': False, 'err': '', 'told': False, 'down': set()}
+GP_NAMES = {'A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'BACK', 'START', 'L3', 'R3', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'GUIDE'}
+GP_DPAD = {'UP', 'DOWN', 'LEFT', 'RIGHT'}
+X360 = {'A': 'XUSB_GAMEPAD_A', 'B': 'XUSB_GAMEPAD_B', 'X': 'XUSB_GAMEPAD_X', 'Y': 'XUSB_GAMEPAD_Y',
+        'LB': 'XUSB_GAMEPAD_LEFT_SHOULDER', 'RB': 'XUSB_GAMEPAD_RIGHT_SHOULDER', 'BACK': 'XUSB_GAMEPAD_BACK',
+        'START': 'XUSB_GAMEPAD_START', 'L3': 'XUSB_GAMEPAD_LEFT_THUMB', 'R3': 'XUSB_GAMEPAD_RIGHT_THUMB',
+        'UP': 'XUSB_GAMEPAD_DPAD_UP', 'DOWN': 'XUSB_GAMEPAD_DPAD_DOWN', 'LEFT': 'XUSB_GAMEPAD_DPAD_LEFT',
+        'RIGHT': 'XUSB_GAMEPAD_DPAD_RIGHT', 'GUIDE': 'XUSB_GAMEPAD_GUIDE'}
+DS4 = {'A': 'DS4_BUTTON_CROSS', 'B': 'DS4_BUTTON_CIRCLE', 'X': 'DS4_BUTTON_SQUARE', 'Y': 'DS4_BUTTON_TRIANGLE',
+       'LB': 'DS4_BUTTON_SHOULDER_LEFT', 'RB': 'DS4_BUTTON_SHOULDER_RIGHT', 'BACK': 'DS4_BUTTON_SHARE',
+       'START': 'DS4_BUTTON_OPTIONS', 'L3': 'DS4_BUTTON_THUMB_LEFT', 'R3': 'DS4_BUTTON_THUMB_RIGHT'}
+
+def _num(v, lo, hi):
+    try: v = float(v)
+    except Exception: return 0.0
+    if v != v: return 0.0                     # NaN
+    return max(lo, min(hi, v))
+
+def ds4_dir(down):
+    """Steuerkreuz des DualShock 4 ist ein Hut-Schalter: gedrückte Richtungen zu einer Himmelsrichtung zusammenfassen."""
+    u, d, l, r = 'UP' in down, 'DOWN' in down, 'LEFT' in down, 'RIGHT' in down
+    if u and d: u = d = False
+    if l and r: l = r = False
+    names = {(1,0,0,0): 'NORTH', (1,0,0,1): 'NORTHEAST', (0,0,0,1): 'EAST', (0,1,0,1): 'SOUTHEAST',
+             (0,1,0,0): 'SOUTH', (0,1,1,0): 'SOUTHWEST', (0,0,1,0): 'WEST', (1,0,1,0): 'NORTHWEST'}
+    return 'DS4_BUTTON_DPAD_' + names.get((int(u), int(d), int(l), int(r)), 'NONE')
+
+def gp_pad():
+    if not GAMEPAD_OK:
+        GP['err'] = 'Das Paket „vgamepad“ fehlt (pip install vgamepad).'
+        return None
+    if GP['fail']: return None
+    if GP['pad'] is None:
+        try:
+            GP['pad'] = vg.VX360Gamepad() if GP['mode'] == 'x360' else vg.VDS4Gamepad()
+        except Exception as e:
+            GP['fail'] = True
+            GP['err'] = 'Virtueller Controller nicht verfügbar (unter Windows: ViGEmBus-Treiber installiert?): %s' % e
+            print(GP['err'])
+            return None
+    return GP['pad']
+
+def gp_button(name, down):
+    if name not in GP_NAMES: return
+    pad = gp_pad()
+    if pad is None: return
+    if down: GP['down'].add(name)
+    else: GP['down'].discard(name)
+    if name in ('LT', 'RT'):                 # Trigger als Taste = ganz durchgedrückt
+        (pad.left_trigger_float if name == 'LT' else pad.right_trigger_float)(value_float=1.0 if down else 0.0)
+    elif GP['mode'] == 'x360':
+        b = getattr(vg.XUSB_BUTTON, X360[name])
+        (pad.press_button if down else pad.release_button)(button=b)
+    elif name in GP_DPAD:
+        pad.directional_pad(direction=getattr(vg.DS4_DPAD_DIRECTIONS, ds4_dir(GP['down'])))
+    elif name == 'GUIDE':
+        sb = vg.DS4_SPECIAL_BUTTONS.DS4_SPECIAL_BUTTON_PS
+        (pad.press_special_button if down else pad.release_special_button)(special_button=sb)
+    else:
+        b = getattr(vg.DS4_BUTTONS, DS4[name])
+        (pad.press_button if down else pad.release_button)(button=b)
+    pad.update()
+
+def gp_trigger(side, v):
+    pad = gp_pad()
+    if pad is None or side not in ('L', 'R'): return
+    (pad.left_trigger_float if side == 'L' else pad.right_trigger_float)(value_float=_num(v, 0.0, 1.0))
+    pad.update()
+
+def gp_stick(side, x, y):
+    pad = gp_pad()
+    if pad is None or side not in ('L', 'R'): return
+    (pad.left_joystick_float if side == 'L' else pad.right_joystick_float)(
+        x_value_float=_num(x, -1.0, 1.0), y_value_float=_num(y, -1.0, 1.0))
+    pad.update()
+
+def gp_release_all():
+    GP['down'].clear()
+    if GP['pad'] is not None:
+        try:
+            GP['pad'].reset(); GP['pad'].update()
+        except Exception: pass
+
+def gp_mode(m):
+    if m in ('x360', 'ds4') and m != GP['mode']:
+        gp_release_all()
+        GP['pad'] = None                      # alten virtuellen Controller abziehen, neuen beim nächsten Befehl anstecken
+        GP['mode'] = m
+        GP['fail'] = False; GP['err'] = ''; GP['told'] = False
+
 # Medientasten des Betriebssystems (wirken auf den Player, der zuletzt Medien abgespielt hat)
 MEDIA = {'play_pause': 'media_play_pause', 'next': 'media_next', 'prev': 'media_previous',
          'vol_up': 'media_volume_up', 'vol_down': 'media_volume_down', 'mute': 'media_volume_mute'}
@@ -288,7 +387,7 @@ clients = set()
 async def handler(ws):
     clients.add(ws)
     try:
-        await ws.send(json.dumps({'t': 'caps', 'v': BRIDGE_VERSION, 'media': True, 'cc': True}))   # sagt der Seite, was diese Bridge kann
+        await ws.send(json.dumps({'t': 'caps', 'v': BRIDGE_VERSION, 'media': True, 'cc': True, 'gamepad': GAMEPAD_OK}))   # sagt der Seite, was diese Bridge kann
         if VMKIND: await ws.send(json.dumps({'t': 'kind', 'v': VMKIND}))
         if vm:
             if last: await ws.send(json.dumps({'t': 'sets', 'd': dict(last)}))
@@ -298,7 +397,14 @@ async def handler(ws):
             if t == 'key': asyncio.create_task(press(m['code'], m.get('k', ''), m.get('hold', 60)))
             elif t == 'kd': key_down(ws, m['code'], m.get('k', ''))
             elif t == 'ku': key_up(m['code'])
-            elif t == 'ka': release_all()
+            elif t == 'ka': release_all(); gp_release_all()
+            elif t == 'gb': gp_button(m.get('b'), bool(m.get('d')))
+            elif t == 'gt': gp_trigger(m.get('s'), m.get('v', 0))
+            elif t == 'gs': gp_stick(m.get('s'), m.get('x', 0), m.get('y', 0))
+            elif t == 'gm': gp_mode(m.get('m'))
+            if GP['err'] and not GP['told']:
+                GP['told'] = True
+                await ws.send(json.dumps({'t': 'gperr', 'why': GP['err']}))
             elif t == 'media': media_key(m.get('a'))
             elif t == 'note': send_note(m['n'], m['on'])
             elif t == 'cc': send_cc(m.get('n', 0), m.get('v', 0), m.get('ch', 1))
@@ -307,6 +413,7 @@ async def handler(ws):
     finally:
         release_all(ws)          # bricht die Verbindung ab, bleibt keine Taste haengen
         clients.discard(ws)
+        if not clients: gp_release_all()      # niemand mehr verbunden: virtuellen Controller loslassen
 
 async def poll():
     n = 0
