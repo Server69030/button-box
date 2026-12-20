@@ -1,0 +1,1258 @@
+{
+ "v": 1,
+ "name": "Meine Bibliothek",
+ "updated": "2026-12-20T16:25:07.161Z",
+ "packs": [
+  {
+   "id": "pfexivzr",
+   "name": "Kao Das Kanguru",
+   "desc": "Sounds",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "s5fvhj3q",
+     "name": "2. Arschloch",
+     "file": "files/s5fvhj3q.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "szypfdvt",
+     "name": "Alkohol Bieber",
+     "file": "files/szypfdvt.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "srnovabr",
+     "name": "Bastard 1",
+     "file": "files/srnovabr.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "se05ygrj",
+     "name": "Bastard 2",
+     "file": "files/se05ygrj.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sugg54kv",
+     "name": "Belschka",
+     "file": "files/sugg54kv.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sw68i7hy",
+     "name": "Bieber in arsch",
+     "file": "files/sw68i7hy.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s49gd1pl",
+     "name": "FCK Taube",
+     "file": "files/s49gd1pl.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s2fgnbvt",
+     "name": "HILFE",
+     "file": "files/s2fgnbvt.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s2vthtu4",
+     "name": "KAO 1",
+     "file": "files/s2vthtu4.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sl3f2njs",
+     "name": "KAO 2",
+     "file": "files/sl3f2njs.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "se1gtqca",
+     "name": "Kao das Kanguru",
+     "file": "files/se1gtqca.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "slpi4tl4",
+     "name": "message",
+     "file": "files/slpi4tl4.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s3agalyb",
+     "name": "Nuss",
+     "file": "files/s3agalyb.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "scx4jbzj",
+     "name": "pedo",
+     "file": "files/scx4jbzj.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sg2d8kpn",
+     "name": "perv Bastard",
+     "file": "files/sg2d8kpn.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sxs20605",
+     "name": "Pisse",
+     "file": "files/sxs20605.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sp2bv4da",
+     "name": "SIMON DESUE",
+     "file": "files/sp2bv4da.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sn0ygnpm",
+     "name": "Spalte",
+     "file": "files/sn0ygnpm.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "snjm1bg1",
+     "name": "Wald gehen",
+     "file": "files/snjm1bg1.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "src752vf",
+     "name": "Was ist DAS",
+     "file": "files/src752vf.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sxcqwttl",
+     "name": "Wie man die Nüsse benutzt",
+     "file": "files/sxcqwttl.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "scnriptk",
+     "name": "Wie man die Nüsse benutzt(slowed)",
+     "file": "files/scnriptk.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sp222npw",
+     "name": "Wurftaste",
+     "file": "files/sp222npw.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "swj6cq2k",
+     "name": "Zara",
+     "file": "files/swj6cq2k.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "p0zso688",
+   "name": "Kirmes Jingles (1)",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "sceuzfde",
+     "name": "Atention",
+     "file": "files/sceuzfde.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s2pdo44r",
+     "name": "Autobahn",
+     "file": "files/s2pdo44r.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sf5byklc",
+     "name": "benny-hill",
+     "file": "files/sf5byklc.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s79t88go",
+     "name": "Buuhh 1",
+     "file": "files/s79t88go.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s24areme",
+     "name": "Cartoon",
+     "file": "files/s24areme.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sjbykkr9",
+     "name": "finale-kirmes",
+     "file": "files/sjbykkr9.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "svgixurg",
+     "name": "Motor_Sound",
+     "file": "files/svgixurg.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sqaa06ru",
+     "name": "Mwuhhahahahaha",
+     "file": "files/sqaa06ru.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sv6lt44q",
+     "name": "Party alarm SONG",
+     "file": "files/sv6lt44q.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s7c5uv33",
+     "name": "SERVUS",
+     "file": "files/s7c5uv33.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sye7jxkt",
+     "name": "timer-funny",
+     "file": "files/sye7jxkt.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s1icbf0a",
+     "name": "Zurück",
+     "file": "files/s1icbf0a.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "p4b09xjq",
+   "name": "Kirmes Jingles (2)",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "sv1v1btr",
+     "name": "Buuhh 2",
+     "file": "files/sv1v1btr.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s0f4cfuo",
+     "name": "Classic Horn",
+     "file": "files/s0f4cfuo.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sjwqzwtj",
+     "name": "Helles_Horn",
+     "file": "files/sjwqzwtj.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sqbdt2d0",
+     "name": "Major_Tom",
+     "file": "files/sqbdt2d0.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "skxmv78y",
+     "name": "Oohlala",
+     "file": "files/skxmv78y.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "slaeoxsf",
+     "name": "Party alarm",
+     "file": "files/slaeoxsf.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "szdckfs3",
+     "name": "Retro_Horn",
+     "file": "files/szdckfs3.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sxknjkwm",
+     "name": "Short_Horn",
+     "file": "files/sxknjkwm.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s7dylrma",
+     "name": "Vorsicht_beim_rausfallen_",
+     "file": "files/s7dylrma.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sjy0rfmo",
+     "name": "wellensittich_im_ventilator",
+     "file": "files/sjy0rfmo.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sbub87wz",
+     "name": "WerHatAnDerUhrGedreht1",
+     "file": "files/sbub87wz.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sxeyjdds",
+     "name": "Woooh I feel good",
+     "file": "files/sxeyjdds.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "phxil6xr",
+   "name": "Kirmes Jingles (3)",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "spl5pv8s",
+     "name": "Attention safetybars",
+     "file": "files/spl5pv8s.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s1tyx69x",
+     "name": "Blubblubblub",
+     "file": "files/s1tyx69x.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sbhvoyv7",
+     "name": "Bugel_hochdrucken",
+     "file": "files/sbhvoyv7.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sjszzyko",
+     "name": "Car Horn",
+     "file": "files/sjszzyko.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sajnd2xl",
+     "name": "fahrbahn_frei",
+     "file": "files/sajnd2xl.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "shsv9p5j",
+     "name": "jingle_3",
+     "file": "files/shsv9p5j.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sil3ze20",
+     "name": "jingle_6",
+     "file": "files/sil3ze20.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sdheufyb",
+     "name": "Jodeln",
+     "file": "files/sdheufyb.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sg24t7x9",
+     "name": "Jungle",
+     "file": "files/sg24t7x9.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "skeo28ab",
+     "name": "Like to move it",
+     "file": "files/skeo28ab.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "seodb0zx",
+     "name": "Motherfuckers go",
+     "file": "files/seodb0zx.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sk033ll7",
+     "name": "Up_and_down",
+     "file": "files/sk033ll7.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "potlcudm",
+   "name": "Kirmes Jingles (4)",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "scw29xpk",
+     "name": "feuerwehr-gong",
+     "file": "files/scw29xpk.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sxm0n4dc",
+     "name": "jingle_1",
+     "file": "files/sxm0n4dc.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "skisgbms",
+     "name": "jingle_5",
+     "file": "files/skisgbms.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "snav1vbo",
+     "name": "jingle_8",
+     "file": "files/snav1vbo.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s4z83p9x",
+     "name": "jingle_10",
+     "file": "files/s4z83p9x.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "su3k8cej",
+     "name": "jingle_14",
+     "file": "files/su3k8cej.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s294kzx6",
+     "name": "jingle_15",
+     "file": "files/s294kzx6.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "svc49i0j",
+     "name": "jingle_20",
+     "file": "files/svc49i0j.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s098e7ne",
+     "name": "Long_Countdown",
+     "file": "files/s098e7ne.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sncemg94",
+     "name": "Walz 1",
+     "file": "files/sncemg94.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s3bg65s6",
+     "name": "Walz 2",
+     "file": "files/s3bg65s6.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "shb5qqt5",
+     "name": "Walz 4",
+     "file": "files/shb5qqt5.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "poc5euqf",
+   "name": "Kirmes Jingles (5)",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "sgbcm0yl",
+     "name": "AB_GEHT_ER_DER_HANS_PETER",
+     "file": "files/sgbcm0yl.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "smta04qm",
+     "name": "Aspirin",
+     "file": "files/smta04qm.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "skrzg24t",
+     "name": "Can't touch this",
+     "file": "files/skrzg24t.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s38olcei",
+     "name": "Einer geht noch",
+     "file": "files/s38olcei.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s1dsyjre",
+     "name": "geht_dat_auch_n_bissl_schneller_...",
+     "file": "files/s1dsyjre.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s1uvart6",
+     "name": "Ich_hab_hier_voll_den_Endstress",
+     "file": "files/s1uvart6.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s97q58p8",
+     "name": "Kackstift",
+     "file": "files/s97q58p8.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sj9lz5sc",
+     "name": "Kind_-_So_Geil",
+     "file": "files/sj9lz5sc.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sj4y601a",
+     "name": "Lachanfall",
+     "file": "files/sj4y601a.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sltm6f5q",
+     "name": "Sichere_dir_jetzt_deinen_Fahrship",
+     "file": "files/sltm6f5q.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "saowzque",
+     "name": "So_alles_klar__seid_ihr_noch_da_T",
+     "file": "files/saowzque.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "svebwyax",
+     "name": "Und jetzt noch einmal mit Schwung",
+     "file": "files/svebwyax.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "p204szy6",
+   "name": "Kirmes Jingles (6)",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "suq8hcmh",
+     "name": "Walz 3",
+     "file": "files/suq8hcmh.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sksd1nyy",
+     "name": "Z - Animals - Mario",
+     "file": "files/sksd1nyy.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sgjs4q8i",
+     "name": "Z - Bobbel",
+     "file": "files/sgjs4q8i.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "syplc95d",
+     "name": "Z - Crazy Frog",
+     "file": "files/syplc95d.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s8epm2nd",
+     "name": "Z - Culo song",
+     "file": "files/s8epm2nd.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "su75k4ac",
+     "name": "Z - Fireball",
+     "file": "files/su75k4ac.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sl47aaos",
+     "name": "Z - Hardwell - Cobra Remix",
+     "file": "files/sl47aaos.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "spo1ozdx",
+     "name": "Z - Pirates REMIX",
+     "file": "files/spo1ozdx.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sot8er6l",
+     "name": "Z - Round and round 2 (spin)",
+     "file": "files/sot8er6l.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "skz62qqk",
+     "name": "Z - Round and round",
+     "file": "files/skz62qqk.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sa0da3qd",
+     "name": "Z - Trompette",
+     "file": "files/sa0da3qd.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s6dgqx2d",
+     "name": "Z - UP and AWAY",
+     "file": "files/s6dgqx2d.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "pku8jk64",
+   "name": "Kirmes Jingles (7)",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "sup4m6l0",
+     "name": "5-4-3-2-1 readeeeaahh",
+     "file": "files/sup4m6l0.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sqfrfxj3",
+     "name": "123Techno !",
+     "file": "files/sqfrfxj3.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sgc5gp8k",
+     "name": "Bewohner",
+     "file": "files/sgc5gp8k.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s2549g7q",
+     "name": "Break Dance Rave V1.0",
+     "file": "files/s2549g7q.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "siq68gwy",
+     "name": "Countdown INTRO",
+     "file": "files/siq68gwy.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s3igdhse",
+     "name": "Dreams_Intro",
+     "file": "files/s3igdhse.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "siypckkg",
+     "name": "Junge Leute zum mit Reisen Gesucht. Jingle",
+     "file": "files/siypckkg.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s4i50ho8",
+     "name": "outro",
+     "file": "files/s4i50ho8.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sdqrdt6i",
+     "name": "Starwars",
+     "file": "files/sdqrdt6i.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "soy1enwe",
+     "name": "The Race",
+     "file": "files/soy1enwe.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "spncblmu",
+     "name": "Universal_Studios",
+     "file": "files/spncblmu.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s4uuzxjj",
+     "name": "We_will_rock_you_",
+     "file": "files/s4uuzxjj.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "pjnuvclp",
+   "name": "Kirmes Jingles (8)",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "sotex7h9",
+     "name": "intro",
+     "file": "files/sotex7h9.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "shq9u51n",
+     "name": "Kapitan_Kurz_Intro",
+     "file": "files/shq9u51n.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sesqwkg5",
+     "name": "Konga Opener Jingle",
+     "file": "files/sesqwkg5.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "su0h0ere",
+     "name": "Ouverture",
+     "file": "files/su0h0ere.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "slocyit7",
+     "name": "Schowahrt",
+     "file": "files/slocyit7.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s1a1lp99",
+     "name": "Seiji Ozawa - Carmina Burana_ O fortuna",
+     "file": "files/s1a1lp99.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "smnxznia",
+     "name": "Show Intro 1",
+     "file": "files/smnxznia.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "scz65tc2",
+     "name": "Show Intro 2",
+     "file": "files/scz65tc2.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sxwgctl4",
+     "name": "Show Intro 3",
+     "file": "files/sxwgctl4.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s0o6984y",
+     "name": "Sind_Sie_bereit_Intro",
+     "file": "files/s0o6984y.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "stnio5to",
+     "name": "The Human League - Being Boiled - 1978",
+     "file": "files/stnio5to.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s9a17276",
+     "name": "The Ultimate Break Dance - Mix",
+     "file": "files/s9a17276.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "p92qmfao",
+   "name": "Kirmes Jingles (9)",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "s0mqfz7z",
+     "name": "Countdown",
+     "file": "files/s0mqfz7z.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "slmg8q3d",
+     "name": "Finale (kurz)",
+     "file": "files/slmg8q3d.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sbgw0oes",
+     "name": "Finale (lang)",
+     "file": "files/sbgw0oes.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sanqr6ey",
+     "name": "Intro ( The Blue Danube Waltz)",
+     "file": "files/sanqr6ey.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s4fiee8i",
+     "name": "Intro (20th Century + Kapitän)",
+     "file": "files/s4fiee8i.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s2xfpq02",
+     "name": "Jodeln",
+     "file": "files/s2xfpq02.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "smjbibj3",
+     "name": "Juuuhuuuuu",
+     "file": "files/smjbibj3.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sizd9p4w",
+     "name": "Kind - Ich will eure Hände seh'n",
+     "file": "files/sizd9p4w.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "se1tcg9p",
+     "name": "Kind - So Geil",
+     "file": "files/se1tcg9p.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "su40gxup",
+     "name": "Lache No.2",
+     "file": "files/su40gxup.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "svu7jajo",
+     "name": "Losgelöst - MajorTom",
+     "file": "files/svu7jajo.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s34fnebh",
+     "name": "Sirene",
+     "file": "files/s34fnebh.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "pemct6jx",
+   "name": "Kirmes Jingles (10)",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "s2oxyafs",
+     "name": "0Space",
+     "file": "files/s2oxyafs.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sp0vob8k",
+     "name": "1Jingle 13 hohes Hupen",
+     "file": "files/sp0vob8k.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sl0ioppp",
+     "name": "2 NANI! - (meme",
+     "file": "files/sl0ioppp.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "shll56xl",
+     "name": "3.1Schrei",
+     "file": "files/shll56xl.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sh305u98",
+     "name": "3.2Lache",
+     "file": "files/sh305u98.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "srczfnsm",
+     "name": "3.3 feel good",
+     "file": "files/srczfnsm.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sf3bki5e",
+     "name": "3.3jingle_6",
+     "file": "files/sf3bki5e.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s953vqdo",
+     "name": "4Jingle 6 Motor",
+     "file": "files/s953vqdo.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "setlk487",
+     "name": "5Jingle 9 Number One",
+     "file": "files/setlk487.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "so9jip8p",
+     "name": "10Fahrbahn Frei",
+     "file": "files/so9jip8p.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sxqmsdp8",
+     "name": "11Fahrchips",
+     "file": "files/sxqmsdp8.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s5x8pcez",
+     "name": "12Jingle 3 Jeopardy Theme",
+     "file": "files/s5x8pcez.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "pb8je4if",
+   "name": "Kirmes Jingles (11)",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "sfjfznnu",
+     "name": "Game over 2",
+     "file": "files/sfjfznnu.ogg",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s4809xzm",
+     "name": "Game Over",
+     "file": "files/s4809xzm.ogg",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s6cjgdpi",
+     "name": "GO go go go",
+     "file": "files/s6cjgdpi.ogg",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sst9fy12",
+     "name": "High Speed",
+     "file": "files/sst9fy12.ogg",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s4ocitho",
+     "name": "Lets get ready to rumble",
+     "file": "files/s4ocitho.ogg",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s2y80ith",
+     "name": "Look out here we go",
+     "file": "files/s2y80ith.ogg",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "si0n4ezr",
+     "name": "Party_Countdown",
+     "file": "files/si0n4ezr.ogg",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s5brsa6o",
+     "name": "Party",
+     "file": "files/s5brsa6o.ogg",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s107uz0d",
+     "name": "Rewind",
+     "file": "files/s107uz0d.ogg",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s2bpv72a",
+     "name": "Short_Horn2",
+     "file": "files/s2bpv72a.ogg",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s97h3b0l",
+     "name": "Turbo",
+     "file": "files/s97h3b0l.ogg",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s2jzs9ff",
+     "name": "Wahnsinn",
+     "file": "files/s2jzs9ff.ogg",
+     "img": "",
+     "color": ""
+    }
+   ]
+  },
+  {
+   "id": "pwwju1m9",
+   "name": "Sounds",
+   "desc": "",
+   "color": "",
+   "cover": "",
+   "sounds": [
+    {
+     "id": "sb1je8dq",
+     "name": "18+",
+     "file": "files/sb1je8dq.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s4l1idlu",
+     "name": "18+(extra)",
+     "file": "files/s4l1idlu.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s4hyaj8t",
+     "name": "Flashbang_Aud",
+     "file": "files/s4hyaj8t.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sc9580m2",
+     "name": "Frau Katjes (ICH WEIß NICHT)",
+     "file": "files/sc9580m2.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "sij6seby",
+     "name": "illiya_Edit",
+     "file": "files/sij6seby.mp3",
+     "img": "",
+     "color": ""
+    },
+    {
+     "id": "s9d5z6om",
+     "name": "Intro",
+     "file": "files/s9d5z6om.mp3",
+     "img": "",
+     "color": ""
+    }
+   ]
+  }
+ ]
+}
